@@ -23,13 +23,15 @@ from volve.data import PRODUCED, VOLUMES
 
 HOURS_STATES = ("no_row", "blank", "zero", "partial", "full")
 FLOWS = ("production", "injection", "none")
-GAUGE_STATES = ("absent", "missing", "commissioning", "failed", "dropout", "partial_outage", "live")
+GAUGE_STATES = ("absent", "missing", "commissioning", "failed", "dropout", "frozen", "partial_outage", "live")
 NO_ROW_CONTEXTS = ("field_producing", "injection_only", "field_down")
 
 FULL_DAY_HOURS = 23.5
 SPRING_CHANGE_FULL_DAY_HOURS = 22.5
 
 FAILED_MIN_DAYS = 30
+FROZEN_MIN_REPEATS = 2
+FROZEN_DECIMALS = 3
 OUTAGE_MAX_RATIO = 0.97
 OUTAGE_RATIO_MATCH = 0.01
 
@@ -92,6 +94,9 @@ def gauge_state(well_days: pd.DataFrame) -> pd.Series:
     failed: zero from the day after the last positive reading to the end of the
     record, for at least FAILED_MIN_DAYS days.
     dropout: any other zero reading.
+    frozen: the same pressure, to 0.001 bar, repeated on at least FROZEN_MIN_REPEATS
+    consecutive days after the first. A working gauge's daily average always moves,
+    so a repeated value is a held copy. The first day of the run is kept as live.
     partial_outage: pressure and temperature both fall to the same fraction of
     the previous day's reading, the signature of a gauge that stopped part-way
     through the day while the missing hours counted as zero.
@@ -115,6 +120,11 @@ def gauge_state(well_days: pd.DataFrame) -> pd.Series:
 
     previous_p = p.shift(1)
     previous_t = t.shift(1)
+
+    repeat = positive & (p.round(FROZEN_DECIMALS) == previous_p.round(FROZEN_DECIMALS))
+    repeats_in_run = repeat.groupby((~repeat).cumsum()).transform("sum")
+    state[repeat & (repeats_in_run >= FROZEN_MIN_REPEATS)] = "frozen"
+
     ratio_p = p / previous_p
     ratio_t = t / previous_t
     fingerprint = (

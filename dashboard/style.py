@@ -1,0 +1,32 @@
+"""Colours used across the dashboard.
+
+Each well keeps one colour on every chart. The well colours were checked for
+separation under protanopia, deuteranopia and tritanopia and for contrast
+against the dark theme's background.
+"""
+
+BODY_FONT = "Outfit, sans-serif"
+NUMBER_FONT = "Martian Mono, monospace"
+
+OIL = "#27AE60"
+WATER = "#2980B9"
+GAS = "#C0392B"
+INJECTION = "#8E44AD"
+WITHDRAWAL = "#E5E7EB"
+VRR = "#E69F00"
+CUM_VRR = "#88CCEE"
+SURPLUS_FILL = "rgba(39, 174, 96, 0.25)"
+DEFICIT_FILL = "rgba(231, 76, 60, 0.45)"
+STOP_FILL = "rgba(148, 163, 184, 0.14)"
+REGIME_FILL = "rgba(230, 159, 0, 0.10)"
+REFERENCE = "#9CA3AF"
+MARKER = "#F3F4F6"
+
+WELLS = {
+    "F-12": "#E69F00",
+    "F-14": "#88CCEE",
+    "F-11": "#44AA99",
+    "F-15 D": "#9467BD",
+    "F-1 C": "#F0E442",
+    "F-5": "#D55E00",
+}

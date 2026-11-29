@@ -198,6 +198,34 @@ def test_partial_outages_on_two_wells_at_once(days):
     assert sorted(str(d.date()) for d in shared[shared > 1].index) == ["2009-03-29", "2015-08-29"]
 
 
+def test_pressure_held_at_one_value_for_three_or_more_days_is_frozen(days):
+    frozen = days[days["gauge"] == "frozen"]
+    assert len(frozen) == 94
+    assert frozen["well"].value_counts().to_dict() == {"F-15 D": 69, "F-12": 8, "F-14": 7, "F-1 C": 5, "F-11": 5}
+
+
+def test_f15d_reading_froze_at_345_91_bar_after_july_2016(days):
+    f15 = rows(days)[(rows(days)["well"] == "F-15 D") & (rows(days)["date"] >= "2016-07-13")]
+    held = f15[f15["gauge"] == "frozen"]
+    assert len(held) == 64
+    assert (held["dhp"].round(2) == 345.91).all()
+    assert f15.loc[f15["date"] == "2016-07-13", "gauge"].item() == "live"
+
+
+def test_every_working_gauge_froze_on_the_same_days_in_august_2014_and_january_2015(days):
+    frozen = days[days["gauge"] == "frozen"]
+    per_day = frozen.groupby("date")["well"].nunique()
+    shared = sorted(str(d.date()) for d in per_day[per_day >= 4].index)
+    assert shared == ["2014-08-22", "2014-08-23", "2014-08-24", "2015-01-18", "2015-01-19"]
+    wells = set(frozen.loc[frozen["date"].isin(pd.to_datetime(shared)), "well"])
+    assert wells == {"F-1 C", "F-11", "F-14", "F-15 D"}
+
+
+def test_single_repeated_readings_are_not_frozen(days):
+    f14 = rows(days)[(rows(days)["well"] == "F-14") & (rows(days)["date"] == "2009-01-18")].iloc[0]
+    assert f14["gauge"] == "live"
+
+
 def test_716_shut_in_days_have_a_working_downhole_gauge(days):
     shut = rows(days)[(rows(days)["hours_state"] == "zero") & (rows(days)["dhp"] > 0)]
     assert len(shut) == 716

@@ -6,6 +6,9 @@ from plotly.subplots import make_subplots
 import numpy as np
 import warnings
 
+from dashboard import figures
+from volve import data, field, states
+
 # ==========================================
 # 1. CONFIGURATION & STYLING
 # ==========================================
@@ -17,14 +20,6 @@ warnings.simplefilter(action='ignore', category=FutureWarning)
 # Custom CSS for Glassmorphism & Modern Typography
 st.markdown("""
     <style>
-    /* Font Import */
-    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
-
-    /* Global Font */
-    html, body, [class*="css"] {
-        font-family: 'Roboto', sans-serif;
-    }
-
     /* Header Colors */
     h1 { color: #2C3E50; font-weight: 700; }
     h2 { color: #34495E; font-weight: 600; border-bottom: 2px solid #ECF0F1; padding-bottom: 10px; }
@@ -49,6 +44,10 @@ st.markdown("""
     }
     div[data-testid="stMetric"] [data-testid="stMetricValue"] {
         color: #FAFAFA !important;
+        font-family: "Martian Mono", monospace;
+        font-variant-numeric: tabular-nums;
+        font-weight: 500;
+        letter-spacing: -0.02em;
     }
 
     /* Glassmorphism Insight Box Class */
@@ -142,185 +141,99 @@ mask = (df['DATEPRD'].dt.date >= start_date) & (df['DATEPRD'].dt.date <= end_dat
 df_filtered = df.loc[mask].copy()
 
 
-def get_field_data(df_in, monthly=True):
-    agg_rules = {
-        'BORE_OIL_VOL': 'sum',
-        'BORE_GAS_VOL': 'sum',
-        'BORE_WAT_VOL': 'sum',
-        'BORE_WI_VOL': 'sum',
-        'AVG_DOWNHOLE_PRESSURE': 'mean'
+@st.cache_data
+def load_field():
+    days = states.classify(data.load_daily())
+    return {
+        "days": days,
+        "monthly": field.field_series(days, monthly=True),
+        "daily": field.field_series(days, monthly=False),
+        "stops": field.field_stops(days, min_days=5),
+        "arrivals": field.water_arrival(days)["arrival"],
+        "crossing": field.water_cut_crossing(field.field_monthly(days), 50),
+        "regimes": field.gor_regimes(days),
+        "cumulative": field.cumulative_volumes(days),
+        "efficiency": field.injection_efficiency(days),
+        "curve": field.well_rate_vs_cumulative(days),
     }
-    daily_field = df_in.groupby('DATEPRD').agg(agg_rules)
 
+
+def in_window(series, start, end, monthly):
     if monthly:
-        # UPDATED: Use 'ME' (Month End) instead of 'M' to fix Pandas warning
-        data = daily_field.resample('ME').agg(agg_rules)
-    else:
-        data = daily_field
-
-    data['Total_Liq'] = data['BORE_OIL_VOL'] + data['BORE_WAT_VOL']
-    data['Water_Cut'] = (data['BORE_WAT_VOL'] / data['Total_Liq'].replace(0, 1)) * 100
-    data['GOR'] = data['BORE_GAS_VOL'] / data['BORE_OIL_VOL'].replace(0, 1)
-    data['VRR'] = data['BORE_WI_VOL'] / data['Total_Liq'].replace(0, 1)
-    return data
+        month_end = series.index + pd.offsets.MonthEnd(0)
+        return series[(month_end >= start) & (series.index <= end)]
+    return series.loc[start:end]
 
 
-field_data = get_field_data(df_filtered, monthly=is_monthly)
+def period_label(h):
+    if h.period is not None:
+        return h.period.strftime("%B %Y")
+    if h.start.month == h.end.month and h.start.year == h.end.year:
+        return f"{h.start.day}–{h.end.day} {h.end.strftime('%B %Y')}"
+    return f"{h.start.strftime('%d %b %Y')} to {h.end.strftime('%d %b %Y')}"
+
+
+def wells_label(wells):
+    return ", ".join(wells) if wells else "none"
+
 
 # ==========================================
 # PAGE 1: FIELD OVERVIEW
 # ==========================================
 if page == "1. Field Overview":
     st.title("Field Analytics Dashboard")
-    st.markdown("### Field-Wide Production Metrics")
+    tables = load_field()
+    days = tables["days"]
+    start, end = pd.Timestamp(start_date), pd.Timestamp(end_date)
+    h = field.headline(days, start, end)
 
-    # KPI CARDS
-    latest = field_data.iloc[-1]
-    col1, col2, col3, col4 = st.columns(4)
-    col1.metric("Oil Rate", f"{latest['BORE_OIL_VOL']:,.0f} Sm³/d")
-    col2.metric("Water Cut", f"{latest['Water_Cut']:.1f} %", delta_color="inverse")
-    col3.metric("Voidage Rep. Ratio (VRR)", f"{latest['VRR']:.2f}", delta=f"{latest['VRR'] - 1:.2f}")
-    col4.metric("Avg Reservoir Pressure", f"{latest['AVG_DOWNHOLE_PRESSURE']:.0f} Bar")
+    st.markdown("### Field-Wide Production Metrics")
+    c1, c2, c3, c4, c5 = st.columns(5)
+    c1.metric("Oil rate (Sm³/d)", f"{h.oil_rate:,.0f}")
+    c2.metric("Water cut (%)", f"{h.water_cut:.1f}")
+    c3.metric("VRR, surface volumes", f"{h.vrr:.2f}")
+    c4.metric("Cumulative VRR", f"{h.cum_vrr:.2f}")
+    c5.metric("Shut-in pressure (bar)", "None" if h.shut_in_pressure is None else f"{h.shut_in_pressure:.1f}")
+    shut_in = "" if h.shut_in_well is None else f" Shut-in pressure: {h.shut_in_well}, {h.shut_in_date:%d %B %Y}."
+    st.caption(
+        f"{period_label(h)}. Producers: {wells_label(h.producers)}. Injectors: {wells_label(h.injectors)}."
+        f" Cumulative VRR from the start of the record to {h.end:%d %B %Y}.{shut_in}"
+    )
+
+    series = in_window(tables["monthly"] if is_monthly else tables["daily"], start, end, is_monthly)
+    stops = tables["stops"]
 
     st.markdown("---")
-
-    # ROW 1: PRODUCTION
-    st.markdown("### 1. Production Overview")
-    max_liq = field_data['Total_Liq'].max() * 1.1
-    fig_prod = make_subplots(specs=[[{"secondary_y": True}]])
-
-    fig_prod.add_trace(
-        go.Scatter(x=field_data.index, y=field_data['BORE_OIL_VOL'], mode='lines', name='Oil Rate', stackgroup='one',
-                   line=dict(width=0, color='#27AE60')), secondary_y=False)
-    fig_prod.add_trace(
-        go.Scatter(x=field_data.index, y=field_data['BORE_WAT_VOL'], mode='lines', name='Water Rate', stackgroup='one',
-                   line=dict(width=0, color='#2980B9')), secondary_y=False)
-    fig_prod.add_trace(go.Scatter(x=field_data.index, y=field_data['BORE_GAS_VOL'], mode='lines', name='Gas Rate',
-                                  line=dict(color='#C0392B', dash='dot', width=2)), secondary_y=True)
-
-    # Breakthrough Marker
-    breakthrough_check = field_data[field_data['BORE_WAT_VOL'] > field_data['BORE_OIL_VOL']]
-    if not breakthrough_check.empty:
-        bt_date = breakthrough_check.index[0]
-        if start_date <= bt_date.date() <= end_date:
-            bt_date_numeric = bt_date.timestamp() * 1000
-            fig_prod.add_vline(x=bt_date_numeric, line_width=2, line_dash="dash", line_color="#2C3E50",
-                               annotation_text="Water Breakthrough", annotation_position="top left")
-
-    fig_prod.update_layout(height=450, hovermode="x unified", margin=dict(l=20, r=20, t=20, b=20))
-    fig_prod.update_yaxes(title_text="Liquid Rate (Sm³/d)", range=[0, max_liq], secondary_y=False)
-    fig_prod.update_yaxes(title_text="Gas Rate (Sm³/d)", secondary_y=True)
-    st.plotly_chart(fig_prod, use_container_width=True)
-
-    render_insight(
-        "Reservoir Engineering Analysis",
-        """
-        <ul>
-            <li><b>Water Breakthrough:</b> The 'Blue Wedge' expansion marks the arrival of the water front. The dashed line indicates the exact economic tipping point where water production exceeded oil production.</li>
-            <li><b>Implication:</b> Post-breakthrough operations require shifting focus from 'Plateau Maintenance' to 'Decline Management' and handling increased lifting costs.</li>
-        </ul>
-        """
+    st.markdown("### 1. Production")
+    st.plotly_chart(
+        figures.production(series, tables["arrivals"], tables["crossing"], stops, start, end, is_monthly),
+        use_container_width=True,
     )
 
-    # ROW 2: VOIDAGE
-    st.markdown("### 2. Reservoir Health (Voidage Replacement)")
-    y_inj, y_prod = field_data['BORE_WI_VOL'], field_data['Total_Liq']
-    fig_void = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.1, row_heights=[0.7, 0.3],
-                             subplot_titles=("Voidage Volumes", "VRR Trend"))
+    st.markdown("### 2. Voidage Replacement")
+    st.plotly_chart(figures.voidage(series, stops, start, end, is_monthly), use_container_width=True)
 
-    fig_void.add_trace(go.Scatter(x=field_data.index, y=y_prod, mode='lines', name='Total Production',
-                                  line=dict(color='black', dash='dash')), row=1, col=1)
-    fig_void.add_trace(go.Scatter(x=field_data.index, y=np.where(y_inj > y_prod, y_inj, y_prod), fill='tonexty',
-                                  fillcolor='rgba(46, 204, 113, 0.3)', line=dict(width=0), name='Surplus'), row=1,
-                       col=1)
-    fig_void.add_trace(go.Scatter(x=field_data.index, y=np.where(y_prod > y_inj, y_prod, y_inj), fill='tonexty',
-                                  fillcolor='rgba(231, 76, 60, 0.3)', line=dict(width=0), name='Deficit'), row=1, col=1)
-    fig_void.add_trace(
-        go.Scatter(x=field_data.index, y=y_inj, mode='lines', name='Injection Rate', line=dict(color='#3498DB')), row=1,
-        col=1)
-    fig_void.add_trace(go.Scatter(x=field_data.index, y=field_data['VRR'], line=dict(color='#8E44AD'), name='VRR'),
-                       row=2, col=1)
-    fig_void.add_shape(type="line", x0=field_data.index.min(), x1=field_data.index.max(), y0=1, y1=1,
-                       line=dict(color="red", dash="dash"), row=2, col=1)
+    st.markdown("### 3. Water Cut and Gas-Oil Ratio")
+    st.plotly_chart(figures.phase(series, tables["regimes"], stops, start, end), use_container_width=True)
 
-    fig_void.update_layout(height=500, margin=dict(l=20, r=20, t=40, b=20))
-    st.plotly_chart(fig_void, use_container_width=True)
-
-    render_insight(
-        "Voidage Replacement Strategy",
-        """
-        <b>VRR Target = 1.0</b>. 
-        <br>• <b>Green Zone (Surplus):</b> Injection > Production. Indicates successful repressurization efforts to support reservoir energy.
-        <br>• <b>Red Zone (Deficit):</b> Production > Injection. Indicates pressure depletion, which can lead to gas cap expansion or compaction.
-        """
-    )
-
-    # ROW 3: PHASE DIAGNOSTICS
-    st.markdown("### 3. Phase Behavior Diagnostics")
-    c_phase_toggle, _ = st.columns([1, 4])
-    with c_phase_toggle:
-        phase_res = st.radio("Resolution:", ["Daily (Granular)", "Monthly (Smooth)"], index=0, horizontal=True,
-                             key="field_phase_res", label_visibility="collapsed")
-
-    if "Daily" in phase_res:
-        plot_data = df_filtered.groupby('DATEPRD')[['BORE_GAS_VOL', 'BORE_OIL_VOL', 'BORE_WAT_VOL']].sum()
-        plot_data['Water_Cut'] = (plot_data['BORE_WAT_VOL'] / (
-                    plot_data['BORE_OIL_VOL'] + plot_data['BORE_WAT_VOL']).replace(0, 1)) * 100
-        plot_data['GOR'] = plot_data['BORE_GAS_VOL'] / plot_data['BORE_OIL_VOL'].replace(0, 1)
-    else:
-        plot_data = field_data
-
-    fig_phase = make_subplots(specs=[[{"secondary_y": True}]])
-    fig_phase.add_trace(go.Scatter(x=plot_data.index, y=plot_data['Water_Cut'], name='Water Cut %',
-                                   line=dict(color='#2980B9', width=1.5), fill='tozeroy',
-                                   fillcolor='rgba(41, 128, 185, 0.1)'), secondary_y=False)
-    fig_phase.add_trace(
-        go.Scatter(x=plot_data.index, y=plot_data['GOR'], name='GOR', line=dict(color='#D35400', width=1.5)),
-        secondary_y=True)
-
-    if start_date <= pd.Timestamp("2012-08-14").date() and end_date >= pd.Timestamp("2012-09-29").date():
-        fig_phase.add_vrect(x0="2012-08-14", x1="2012-09-29", fillcolor="grey", opacity=0.2,
-                            annotation_text="Facility Turnaround (TAR)", annotation_position="top left")
-
-    fig_phase.update_layout(height=450, hovermode="x unified", margin=dict(l=20, r=20, t=20, b=20))
-    fig_phase.update_yaxes(title_text="Water Cut (%)", range=[0, 100], secondary_y=False)
-    fig_phase.update_yaxes(title_text="GOR (Sm³/Sm³)", secondary_y=True)
-    st.plotly_chart(fig_phase, use_container_width=True)
-
-    render_insight(
-        "Drive Mechanism Diagnostics",
-        """
-        <b>Interpretation of GOR Trends:</b>
-        <br>The remarkably flat GOR trend (visible in Granular view) confirms that reservoir pressure was successfully maintained <b>above the Bubble Point Pressure</b>. The primary drive mechanism is Water Injection Support, with no evidence of Gas Cap Blowdown.
-        """
-    )
-
-    # ROW 4: STRATEGY
-    st.markdown("### 4. Strategic Planning & Efficiency")
-
-    # Calculate FULL history for Strat plots (needs all data to be accurate)
-    df_full_sorted = df.sort_values('DATEPRD')
-    field_daily_full = df_full_sorted.groupby('DATEPRD')[['BORE_OIL_VOL', 'BORE_WI_VOL']].sum()
-    field_daily_full['Cum_Oil'] = field_daily_full['BORE_OIL_VOL'].cumsum() / 1e6
-    field_daily_full['Cum_Inj'] = field_daily_full['BORE_WI_VOL'].cumsum() / 1e6
-    mask_strat = (field_daily_full.index.date >= start_date) & (field_daily_full.index.date <= end_date)
-    strat_data = field_daily_full.loc[mask_strat]
-
+    st.markdown("### 4. Injection Efficiency")
     c1, c2 = st.columns(2)
     with c1:
-        fig_crm = go.Figure(
-            go.Scatter(x=strat_data['Cum_Inj'], y=strat_data['Cum_Oil'], line=dict(color='#27AE60', width=3)))
-        fig_crm.update_layout(title="Creaming Curve (Efficiency)", xaxis_title="Cum Injection (MM Sm³)",
-                              yaxis_title="Cum Oil (MM Sm³)", height=400, margin=dict(l=20, r=20, t=40, b=20))
-        st.plotly_chart(fig_crm, use_container_width=True)
+        st.plotly_chart(figures.cumulative_injection(tables["cumulative"].loc[start:end]), use_container_width=True)
     with c2:
-        valid_rates = strat_data[strat_data['BORE_OIL_VOL'] > 10]
-        fig_dcl = go.Figure(go.Scattergl(x=valid_rates['Cum_Oil'], y=valid_rates['BORE_OIL_VOL'], mode='markers',
-                                         marker=dict(color='#E67E22', size=3, opacity=0.5)))
-        fig_dcl.update_layout(title="Decline Curve Analysis", xaxis_title="Cum Oil (MM Sm³)",
-                              yaxis_title="Oil Rate (Log Scale)", yaxis_type="log", height=400,
-                              margin=dict(l=20, r=20, t=40, b=20))
-        st.plotly_chart(fig_dcl, use_container_width=True)
+        efficiency = tables["efficiency"]
+        st.plotly_chart(
+            figures.efficiency_by_year(efficiency[(efficiency.index >= start.year) & (efficiency.index <= end.year)]),
+            use_container_width=True,
+        )
+
+    st.markdown("### 5. Oil Rate Against Cumulative Oil")
+    curve = tables["curve"]
+    month_start = curve["month"].dt.start_time
+    st.plotly_chart(
+        figures.rate_against_cumulative(curve[(month_start >= start.to_period("M").start_time) & (month_start <= end)]),
+        use_container_width=True,
+    )
 
 # ==========================================
 # PAGE 2: WELL DIAGNOSTICS

@@ -1,2 +1,26 @@
+[server]
+enableStaticServing = true
+
 [theme]
 base = "dark"
+font = "Outfit, sans-serif"
+headingFont = "Space Grotesk, sans-serif"
+codeFont = "Martian Mono, monospace"
+
+[[theme.fontFaces]]
+family = "Outfit"
+url = "app/static/fonts/Outfit.woff2"
+weight = "100 900"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Space Grotesk"
+url = "app/static/fonts/SpaceGrotesk.woff2"
+weight = "300 700"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Martian Mono"
+url = "app/static/fonts/MartianMono.woff2"
+weight = "100 800"
+style = "normal"
