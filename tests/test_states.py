@@ -1,0 +1,216 @@
+import pandas as pd
+import pytest
+
+from volve import states
+
+PRODUCERS = ["F-1 C", "F-11", "F-12", "F-14", "F-15 D"]
+
+
+def rows(days):
+    return days[days["has_row"]]
+
+
+def test_every_row_of_the_sheet_survives_classification(daily, days):
+    assert rows(days).shape[0] == len(daily)
+
+
+def test_calendar_has_one_entry_per_well_and_day(days):
+    assert not days.duplicated(["well", "date"]).any()
+
+
+def test_25_hour_days_fall_on_five_last_sundays_of_october_and_count_as_full(days):
+    long_days = rows(days)[rows(days)["hours"] > 24]
+    assert len(long_days) == 20
+    dates = sorted(long_days["date"].dt.date.unique())
+    assert [str(d) for d in dates] == ["2008-10-26", "2009-10-25", "2010-10-31", "2013-10-27", "2014-10-26"]
+    assert (long_days["hours_state"] == "full").all()
+
+
+def test_23_hour_spring_clock_change_days_count_as_full(days):
+    spring = rows(days)[(rows(days)["date"] == "2016-03-27") & (rows(days)["hours"] == 23)]
+    assert len(spring) == 6
+    assert (spring["hours_state"] == "full").all()
+    ordinary = rows(days)[(rows(days)["date"] == "2009-12-13") & (rows(days)["hours"].between(22.9, 23.1))]
+    assert len(ordinary) >= 1
+    assert (ordinary["hours_state"] == "partial").all()
+
+
+def test_blank_hour_rows_hold_nothing_and_belong_to_the_injectors(days):
+    blank = days[days["hours_state"] == "blank"]
+    assert len(blank) == 285
+    assert blank["well"].value_counts().to_dict() == {"F-4": 152, "F-5": 133}
+    assert blank[["oil", "gas", "water", "wi", "dhp", "whp", "choke"]].isna().all().all()
+
+
+def test_roles_follow_the_operators_flow_kind(days):
+    f5 = rows(days)[rows(days)["well"] == "F-5"]
+    producing = f5[f5["role"] == "producer"]
+    assert producing["date"].min() == pd.Timestamp("2016-04-11")
+    assert (f5.loc[f5["oil"] > 0, "role"] == "producer").all()
+    assert (f5.loc[f5["wi"] > 0, "role"] == "injector").all()
+    assert set(rows(days).loc[rows(days)["well"] == "F-4", "role"]) == {"injector"}
+
+
+def test_no_row_carries_both_production_and_injection(days):
+    assert not ((days["flow"] == "production") & (days["wi"] > 0)).any()
+
+
+def test_volume_booked_against_zero_hours_is_flagged_on_34_rows(days):
+    flagged = days[days["volume_without_hours"]]
+    assert flagged["well"].value_counts().to_dict() == {"F-4": 18, "F-5": 13, "F-11": 1, "F-12": 1, "F-14": 1}
+
+
+def test_hours_on_stream_with_no_volume_are_flagged_on_16_rows(days):
+    flagged = days[days["hours_without_volume"]]
+    assert flagged["well"].value_counts().to_dict() == {
+        "F-1 C": 8,
+        "F-15 D": 2,
+        "F-4": 2,
+        "F-5": 2,
+        "F-12": 1,
+        "F-14": 1,
+    }
+
+
+def test_f1c_flowed_with_no_volume_booked_on_24_november_2014(days):
+    row = days[(days["well"] == "F-1 C") & (days["date"] == "2014-11-24")].iloc[0]
+    assert row["hours_without_volume"]
+    assert row["hours"] == pytest.approx(15.78, abs=0.01)
+    assert row["choke"] == pytest.approx(26.5, abs=0.1)
+    assert row["dhp"] < 235
+
+
+def test_f11_production_day_booked_against_zero_hours(days):
+    row = days[(days["well"] == "F-11") & (days["date"] == "2015-01-17")].iloc[0]
+    assert row["volume_without_hours"]
+    assert row["oil"] == pytest.approx(1027, abs=1)
+
+
+def test_negative_water_is_flagged_on_four_days(days):
+    flagged = days[days["negative_volume"]]
+    found = {(r.well, str(r.date.date())) for r in flagged.itertuples()}
+    assert found == {("F-12", "2012-08-13"), ("F-14", "2012-08-13"), ("F-12", "2008-04-23"), ("F-14", "2009-03-03")}
+
+
+def test_f12_and_f14_have_no_row_on_the_same_85_dates(days):
+    f12 = set(days.loc[(days["well"] == "F-12") & (days["hours_state"] == "no_row"), "date"])
+    f14 = set(days.loc[(days["well"] == "F-14") & (days["hours_state"] == "no_row"), "date"])
+    assert len(f12) == 85
+    assert f12 == f14
+
+
+def test_missing_producer_rows_are_days_when_no_producer_produced(days):
+    missing = days[(days["hours_state"] == "no_row") & days["well"].isin(PRODUCERS)]
+    assert missing["well"].value_counts().to_dict() == {"F-12": 85, "F-14": 85, "F-11": 3, "F-15 D": 2}
+    assert set(missing["no_row_context"]) <= {"field_down", "injection_only"}
+
+
+def test_f12_missing_rows_split_into_71_field_down_and_14_injection_only(days):
+    f12 = days[(days["well"] == "F-12") & (days["hours_state"] == "no_row")]
+    assert f12["no_row_context"].value_counts().to_dict() == {"field_down": 71, "injection_only": 14}
+
+
+def test_f4_missing_rows_all_fall_after_the_field_stopped(days):
+    f4 = days[(days["well"] == "F-4") & (days["hours_state"] == "no_row")]
+    assert len(f4) == 53
+    assert f4["date"].min() >= pd.Timestamp("2016-10-01")
+    assert (f4["no_row_context"] == "field_down").all()
+
+
+def test_f12_gauge_failed_on_12_october_2010_and_never_recovered(days):
+    f12 = rows(days)[rows(days)["well"] == "F-12"]
+    failed = f12[f12["gauge"] == "failed"]
+    assert failed["date"].min() == pd.Timestamp("2010-10-12")
+    assert (f12.loc[f12["date"] >= "2010-10-12", "gauge"].isin(["failed", "missing"])).all()
+    assert (failed["hours"] > 0).sum() == 1907
+
+
+def test_f12_tubing_pressure_drop_after_the_failure_is_the_wellhead_pressure(days):
+    f12 = rows(days)[
+        (rows(days)["well"] == "F-12") & (rows(days)["gauge"] == "failed") & rows(days)["dp_tubing"].notna()
+    ]
+    assert len(f12) > 1900
+    assert (f12["dp_tubing"] - f12["whp"]).abs().max() < 0.01
+    assert (f12["dp_tubing_state"] == "from_failed_gauge").all()
+
+
+def test_f12_tubing_pressure_drop_before_the_failure_is_downhole_minus_wellhead(days):
+    f12 = rows(days)[(rows(days)["well"] == "F-12") & (rows(days)["gauge"] == "live") & rows(days)["dp_tubing"].notna()]
+    assert len(f12) > 800
+    assert (f12["dp_tubing"] - (f12["dhp"] - f12["whp"])).abs().max() < 0.01
+    assert (f12["dp_tubing_state"] == "valid").all()
+
+
+def test_f14_gauge_drops_out_on_15_producing_days_and_recovers(days):
+    f14 = rows(days)[rows(days)["well"] == "F-14"]
+    out = f14[(f14["gauge"] == "dropout") & (f14["hours"] > 0)]
+    assert len(out) == 15
+    assert out["date"].dt.to_period("M").astype(str).value_counts().to_dict() == {
+        "2009-04": 6,
+        "2010-02": 8,
+        "2013-09": 1,
+    }
+
+
+def test_readings_before_first_production_are_commissioning(days):
+    early = rows(days)[rows(days)["gauge"] == "commissioning"]
+    assert early["well"].value_counts().to_dict() == {"F-14": 151, "F-11": 13, "F-1 C": 12, "F-15 D": 4}
+    on_stream = early[early["hours"] > 0]
+    assert [(r.well, str(r.date.date())) for r in on_stream.itertuples()] == [("F-1 C", "2014-04-21")]
+    assert on_stream["flow"].eq("none").all()
+    f14 = rows(days)[rows(days)["well"] == "F-14"]
+    assert f14.loc[f14["gauge"] == "commissioning", "date"].max() == pd.Timestamp("2008-07-12")
+
+
+def test_f14_commissioning_readings_include_part_day_averages(days):
+    f14 = rows(days)[(rows(days)["well"] == "F-14") & (rows(days)["date"].between("2008-05-20", "2008-05-21"))]
+    ratio_p = f14["dhp"].iloc[0] / f14["dhp"].iloc[1]
+    ratio_t = f14["dht"].iloc[0] / f14["dht"].iloc[1]
+    assert ratio_p == pytest.approx(0.490, abs=0.001)
+    assert ratio_t == pytest.approx(ratio_p, abs=0.001)
+    assert (f14["dht"] < 50).all()
+
+
+def test_f5_never_records_a_downhole_gauge_but_does_record_wellhead_while_producing(days):
+    f5 = rows(days)[rows(days)["well"] == "F-5"]
+    assert (f5["gauge"] == "absent").all()
+    assert f5.loc[f5["role"] == "injector", "whp"].isna().all()
+    assert f5.loc[(f5["role"] == "producer") & (f5["hours"] > 0), "whp"].notna().all()
+
+
+def test_only_f12_and_f14_have_gauges_that_fail_for_good(days):
+    failed = rows(days)[rows(days)["gauge"] == "failed"]
+    first = failed.groupby("well")["date"].min()
+    assert first.to_dict() == {"F-12": pd.Timestamp("2010-10-12"), "F-14": pd.Timestamp("2016-08-02")}
+
+
+def test_partial_outage_fingerprint_finds_20_days_in_service(days):
+    found = days[days["gauge"] == "partial_outage"]
+    assert len(found) == 20
+    assert found["well"].value_counts().to_dict() == {"F-14": 17, "F-12": 2, "F-1 C": 1}
+    keys = {(r.well, str(r.date.date())) for r in found.itertuples()}
+    assert {("F-12", "2010-10-11"), ("F-14", "2012-09-02"), ("F-12", "2009-03-29")} <= keys
+
+
+def test_partial_outages_on_two_wells_at_once(days):
+    found = days[days["gauge"] == "partial_outage"]
+    shared = found.groupby("date")["well"].nunique()
+    assert sorted(str(d.date()) for d in shared[shared > 1].index) == ["2009-03-29", "2015-08-29"]
+
+
+def test_716_shut_in_days_have_a_working_downhole_gauge(days):
+    shut = rows(days)[(rows(days)["hours_state"] == "zero") & (rows(days)["dhp"] > 0)]
+    assert len(shut) == 716
+    assert shut["well"].value_counts().to_dict() == {"F-1 C": 303, "F-15 D": 209, "F-14": 147, "F-12": 30, "F-11": 27}
+
+
+def test_injector_f4_never_records_a_downhole_gauge(days):
+    f4 = rows(days)[rows(days)["well"] == "F-4"]
+    assert (f4["gauge"] == "absent").all()
+
+
+def test_every_well_day_has_a_known_state(days):
+    assert set(days["hours_state"]) <= set(states.HOURS_STATES)
+    assert set(days["flow"]) <= set(states.FLOWS)
+    assert set(days["gauge"].dropna()) <= set(states.GAUGE_STATES)
+    assert days.loc[days["has_row"], "gauge"].notna().all()
