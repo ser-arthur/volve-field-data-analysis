@@ -2,7 +2,8 @@
 
 Each well keeps one colour on every chart. The well colours were checked for
 separation under protanopia, deuteranopia and tritanopia and for contrast
-against the dark theme's background.
+against the dark theme's background. SHUT_IN (white) was checked against every
+well colour, since shut-in readings sit on each well's flowing-pressure line.
 """
 
 BODY_FONT = "Outfit, sans-serif"
@@ -21,6 +22,9 @@ STOP_FILL = "rgba(148, 163, 184, 0.14)"
 REGIME_FILL = "rgba(230, 159, 0, 0.10)"
 REFERENCE = "#9CA3AF"
 MARKER = "#F3F4F6"
+EVENT = "#F87171"
+FAILED_FILL = "rgba(248, 113, 113, 0.12)"
+SHUT_IN = "#FFFFFF"
 
 WELLS = {
     "F-12": "#E69F00",

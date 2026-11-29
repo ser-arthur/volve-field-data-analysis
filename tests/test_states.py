@@ -184,18 +184,35 @@ def test_only_f12_and_f14_have_gauges_that_fail_for_good(days):
     assert first.to_dict() == {"F-12": pd.Timestamp("2010-10-12"), "F-14": pd.Timestamp("2016-08-02")}
 
 
-def test_partial_outage_fingerprint_finds_20_days_in_service(days):
+def test_partial_outage_fingerprint_finds_31_days_in_service(days):
     found = days[days["gauge"] == "partial_outage"]
-    assert len(found) == 20
-    assert found["well"].value_counts().to_dict() == {"F-14": 17, "F-12": 2, "F-1 C": 1}
+    assert len(found) == 31
+    assert found["well"].value_counts().to_dict() == {"F-14": 24, "F-12": 3, "F-11": 2, "F-1 C": 2}
     keys = {(r.well, str(r.date.date())) for r in found.itertuples()}
     assert {("F-12", "2010-10-11"), ("F-14", "2012-09-02"), ("F-12", "2009-03-29")} <= keys
 
 
-def test_partial_outages_on_two_wells_at_once(days):
+def test_a_gauge_coming_back_part_way_through_a_day_is_a_partial_outage(days):
+    f14 = days[(days["well"] == "F-14") & days["date"].between("2013-09-28", "2013-09-30")].set_index("date")
+    assert f14["gauge"].tolist() == ["dropout", "partial_outage", "live"]
+    ratio_p = f14["dhp"].iloc[1] / f14["dhp"].iloc[2]
+    ratio_t = f14["dht"].iloc[1] / f14["dht"].iloc[2]
+    assert ratio_p == pytest.approx(0.547, abs=0.001)
+    assert ratio_t == pytest.approx(ratio_p, abs=0.001)
+    f11_first_day = days[(days["well"] == "F-11") & (days["date"] == "2013-07-24")].iloc[0]
+    assert f11_first_day["gauge"] == "partial_outage"
+    assert f11_first_day["dhp"] < 2
+
+
+def test_partial_outages_on_two_or_more_wells_at_once(days):
     found = days[days["gauge"] == "partial_outage"]
     shared = found.groupby("date")["well"].nunique()
-    assert sorted(str(d.date()) for d in shared[shared > 1].index) == ["2009-03-29", "2015-08-29"]
+    assert {str(d.date()): n for d, n in shared[shared > 1].items()} == {
+        "2009-03-29": 2,
+        "2009-09-02": 2,
+        "2014-08-28": 2,
+        "2015-08-29": 3,
+    }
 
 
 def test_pressure_held_at_one_value_for_three_or_more_days_is_frozen(days):

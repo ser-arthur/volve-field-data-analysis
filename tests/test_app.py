@@ -63,6 +63,84 @@ def test_cards_follow_the_date_range(app):
     assert "December 2012" in " ".join(c.value for c in app.caption)
 
 
-def test_well_diagnostics_page_still_runs(app):
+def _well_page(app):
     app.sidebar.radio[0].set_value("2. Well Diagnostics").run()
     assert not app.exception
+    return app
+
+
+def _choose(app, well_type, well):
+    next(r for r in app.radio if r.label == "Well type:").set_value(well_type).run()
+    app.selectbox[0].set_value(well).run()
+    assert not app.exception
+
+
+def test_well_page_opens_on_f14_over_its_life(app):
+    page = _well_page(app)
+    assert metrics(page) == {
+        "Oil produced (million\u00a0Sm³)": "3.94",
+        "Uptime (% of hours)": "89.5",
+        "Oil rate while flowing (Sm³/d)": "1,507",
+    }
+    assert "13 Jul 2008 to 13 Jul 2016" in " ".join(c.value for c in page.caption)
+    headings = [m.value for m in page.markdown if m.value.startswith("### ")]
+    assert headings == [
+        "### F-14",
+        "### 1. Production",
+        "### 2. Water Cut and Gas-Oil Ratio",
+        "### 3. Water Cut Against Cumulative Oil",
+        "### 4. Downhole Pressure",
+        "### 1. Oil Rate by Well",
+        "### 2. Water Cut by Well",
+        "### 3. Oil Produced and Uptime",
+        "### 4. Oil Rate While Flowing, by Year",
+        "### 5. Activity by Well",
+        "### 1. Shut-In Pressure by Well",
+        "### 2. Build-Up After Shutting In",
+        "### 3. Same-Day Shut-In Readings",
+    ]
+    assert len(page.get("plotly_chart")) == 13
+
+
+def test_well_lists_follow_each_wells_role(app):
+    page = _well_page(app)
+    assert page.selectbox[0].options == ["F-1 C", "F-11", "F-12", "F-14", "F-15 D", "F-5"]
+    next(r for r in page.radio if r.label == "Well type:").set_value("Injectors").run()
+    assert page.selectbox[0].options == ["F-4", "F-5"]
+
+
+@pytest.mark.parametrize("resolution", ["Monthly (Smoothed)", "Daily (Granular)"])
+def test_every_well_draws_in_both_views(app, resolution):
+    page = _well_page(app)
+    page.sidebar.radio[1].set_value(resolution).run()
+    for well in ["F-1 C", "F-11", "F-12", "F-15 D", "F-5"]:
+        _choose(page, "Producers", well)
+        assert len(page.get("plotly_chart")) == (12 if well == "F-5" else 13)
+    for well in ["F-4", "F-5"]:
+        _choose(page, "Injectors", well)
+        assert len(page.get("plotly_chart")) == 1
+
+
+def test_injector_cards(app):
+    page = _well_page(app)
+    _choose(page, "Injectors", "F-4")
+    assert metrics(page) == {
+        "Water injected (million\u00a0Sm³)": "16.24",
+        "Uptime (% of hours)": "87.2",
+        "Injection rate while injecting (Sm³/d)": "6,063",
+    }
+
+
+def test_a_well_outside_the_range_says_when_it_was_active(app):
+    page = _well_page(app)
+    page.sidebar.slider[0].set_value((date(2009, 1, 1), date(2009, 12, 31))).run()
+    _choose(page, "Producers", "F-11")
+    note = " ".join(i.value for i in page.info)
+    assert "no days as a producer" in note and "24 Jul 2013" in note
+
+
+def test_the_old_well_page_claims_are_gone(app):
+    page = _well_page(app)
+    text = " ".join(m.value for m in page.markdown)
+    for phrase in ["Leucuta", "Forensic", "Influence", "Connectivity", "Productivity Index", "Performance Matrix"]:
+        assert phrase not in text

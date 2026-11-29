@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 import pytest
+from plotting import check_room_around_data
 
 from dashboard import figures, style
 from volve import field
@@ -124,24 +125,6 @@ def _figures_as_the_app_draws_them(days, monthly, start, end):
     ]
 
 
-def _plotted_values(fig, axis_ref):
-    """Every value drawn against one y-axis, with stacked areas summed as they are drawn."""
-    values, stacks = [], {}
-    for trace in fig.data:
-        if (trace.yaxis or "y") != axis_ref or trace.y is None:
-            continue
-        y = np.asarray([np.nan if v is None else v for v in trace.y], dtype=float)
-        if getattr(trace, "stackgroup", None):
-            stacks[trace.stackgroup] = stacks.get(trace.stackgroup, 0) + np.nan_to_num(y)
-        else:
-            values.append(y)
-    values.extend(stacks.values())
-    if not values:
-        return np.array([])
-    values = np.concatenate(values)
-    return values[np.isfinite(values)]
-
-
 RANGES = {
     "whole record": (START, END),
     "2012": (pd.Timestamp("2012-01-01"), pd.Timestamp("2012-12-31")),
@@ -154,21 +137,7 @@ RANGES = {
 @pytest.mark.parametrize("window", list(RANGES), ids=list(RANGES))
 def test_every_panel_leaves_room_above_and_below_its_data(days, monthly, window):
     start, end = RANGES[window]
-    checked = 0
-    for fig in _figures_as_the_app_draws_them(days, monthly, start, end):
-        for axis in fig.select_yaxes():
-            ref = "y" + axis.plotly_name.removeprefix("yaxis")
-            values = _plotted_values(fig, ref)
-            if not values.size or values.max() <= 0:
-                continue
-            assert axis.range is not None, f"{fig.layout.yaxis.title.text}: no fixed range"
-            low, high = axis.range
-            if axis.type == "log":
-                values = np.log10(values[values > 0])
-            span = high - low
-            assert values.min() >= low, f"{axis.title.text}: data below the axis"
-            assert (high - values.max()) / span >= 0.03, f"{axis.title.text}: data touches the top"
-            checked += 1
+    checked = sum(check_room_around_data(fig) for fig in _figures_as_the_app_draws_them(days, monthly, start, end))
     assert checked > 0
 
 

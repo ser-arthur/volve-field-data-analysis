@@ -97,9 +97,11 @@ def gauge_state(well_days: pd.DataFrame) -> pd.Series:
     frozen: the same pressure, to 0.001 bar, repeated on at least FROZEN_MIN_REPEATS
     consecutive days after the first. A working gauge's daily average always moves,
     so a repeated value is a held copy. The first day of the run is kept as live.
-    partial_outage: pressure and temperature both fall to the same fraction of
-    the previous day's reading, the signature of a gauge that stopped part-way
-    through the day while the missing hours counted as zero.
+    partial_outage: pressure and temperature both sit at the same fraction of the
+    previous day's reading, or of the next day's, the signature of a gauge that
+    stopped or came back part-way through the day while the missing hours counted
+    as zero. A well's own response never moves both by the same fraction: shutting
+    in raises the pressure while the temperature falls.
     """
     p = well_days["dhp"]
     t = well_days["dht"]
@@ -125,18 +127,20 @@ def gauge_state(well_days: pd.DataFrame) -> pd.Series:
     repeats_in_run = repeat.groupby((~repeat).cumsum()).transform("sum")
     state[repeat & (repeats_in_run >= FROZEN_MIN_REPEATS)] = "frozen"
 
-    ratio_p = p / previous_p
-    ratio_t = t / previous_t
-    fingerprint = (
-        positive
-        & (previous_p > 0)
-        & (t > 0)
-        & (previous_t > 0)
-        & (ratio_p < OUTAGE_MAX_RATIO)
-        & (ratio_t < OUTAGE_MAX_RATIO)
-        & ((ratio_p - ratio_t).abs() < OUTAGE_RATIO_MATCH)
-    )
-    state[fingerprint] = "partial_outage"
+    def same_fraction(other_p: pd.Series, other_t: pd.Series) -> pd.Series:
+        ratio_p = p / other_p
+        ratio_t = t / other_t
+        return (
+            positive
+            & (other_p > 0)
+            & (t > 0)
+            & (other_t > 0)
+            & (ratio_p < OUTAGE_MAX_RATIO)
+            & (ratio_t < OUTAGE_MAX_RATIO)
+            & ((ratio_p - ratio_t).abs() < OUTAGE_RATIO_MATCH)
+        )
+
+    state[same_fraction(previous_p, previous_t) | same_fraction(p.shift(-1), t.shift(-1))] = "partial_outage"
 
     producing = (well_days["flow"] == "production") & (well_days["hours"] > 0)
     if producing.any():

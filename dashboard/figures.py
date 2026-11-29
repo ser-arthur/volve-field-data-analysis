@@ -1,4 +1,4 @@
-"""Plotly figures for the Field Overview page.
+"""Plotly figures for the Field Overview page, and the time charts the well pages share with it.
 
 Every chart has a single y-axis per panel. Field stops of five days or more are
 shaded on every time chart.
@@ -85,7 +85,18 @@ def _swatch(fig: go.Figure, name: str, colour: str, row: int | None = None) -> N
         fig.add_trace(trace, row=row, col=1)
 
 
-def _stop_bands(fig: go.Figure, stops: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp, subplots: bool) -> int:
+FIELD_STOP_LABEL = "Field stopped, 5+ days without production"
+WELL_STOP_LABEL = "Well shut in, 5+ days"
+
+
+def _stop_bands(
+    fig: go.Figure,
+    stops: pd.DataFrame,
+    start: pd.Timestamp,
+    end: pd.Timestamp,
+    subplots: bool,
+    label: str = FIELD_STOP_LABEL,
+) -> int:
     shown = 0
     for stop in stops.itertuples():
         if stop.end < start or stop.start > end:
@@ -95,12 +106,7 @@ def _stop_bands(fig: go.Figure, stops: pd.DataFrame, start: pd.Timestamp, end: p
         fig.add_vrect(x0=x0, x1=x1, fillcolor=style.STOP_FILL, line_width=0, layer="below", **kwargs)
         shown += 1
     if shown:
-        _swatch(
-            fig,
-            "Field stopped, 5+ days without production",
-            style.STOP_FILL.replace("0.14", "0.6"),
-            1 if subplots else None,
-        )
+        _swatch(fig, label, style.STOP_FILL.replace("0.14", "0.6"), 1 if subplots else None)
     return shown
 
 
@@ -112,6 +118,8 @@ def production(
     start: pd.Timestamp,
     end: pd.Timestamp,
     monthly: bool,
+    stop_label: str = FIELD_STOP_LABEL,
+    events: list | None = None,
 ) -> go.Figure:
     fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.06, row_heights=[0.68, 0.32])
     unit = _rate_label(monthly)
@@ -169,7 +177,24 @@ def production(
             row=1,
             col=1,
         )
-    _stop_bands(fig, stops, start, end, subplots=True)
+    if events:
+        fig.add_trace(
+            go.Scatter(
+                x=[e.start for e in events],
+                y=[top * 1.04] * len(events),
+                mode="markers+text",
+                text=[e.tag for e in events],
+                textposition="top center",
+                textfont=dict(size=11, color=style.EVENT),
+                marker=dict(symbol="diamond", size=9, color=style.EVENT),
+                name="Event on this well",
+                customdata=[e.label for e in events],
+                hovertemplate="%{customdata}<extra></extra>",
+            ),
+            row=1,
+            col=1,
+        )
+    _stop_bands(fig, stops, start, end, subplots=True, label=stop_label)
     fig.update_yaxes(
         title_text=f"Oil and water ({unit})", rangemode="tozero", range=[0, top * 1.15] if top else None, row=1, col=1
     )
@@ -278,7 +303,12 @@ def voidage(
 
 
 def phase(
-    series: pd.DataFrame, regimes: pd.DataFrame, stops: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp
+    series: pd.DataFrame,
+    regimes: pd.DataFrame,
+    stops: pd.DataFrame,
+    start: pd.Timestamp,
+    end: pd.Timestamp,
+    stop_label: str = FIELD_STOP_LABEL,
 ) -> go.Figure:
     fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.06)
     fig.add_trace(
@@ -316,7 +346,7 @@ def phase(
         _swatch(
             fig, "Gas booked to every well with one field-wide ratio", style.REGIME_FILL.replace("0.10", "0.6"), row=2
         )
-    _stop_bands(fig, stops, start, end, subplots=True)
+    _stop_bands(fig, stops, start, end, subplots=True, label=stop_label)
     fig.update_yaxes(
         title_text="Water cut (%)", range=[0, 100 * (1 + HEADROOM)], tickvals=[0, 20, 40, 60, 80, 100], row=1, col=1
     )
