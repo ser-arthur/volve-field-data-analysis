@@ -13,11 +13,10 @@ from plotly.subplots import make_subplots
 
 from dashboard import style
 
-TIME_LAYOUT = dict(
-    hovermode="x unified",
-    margin=dict(l=20, r=20, t=30, b=20),
-    legend=dict(orientation="h", y=1.08, traceorder="normal"),
-)
+LEGEND = dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0, traceorder="normal")
+MARGIN = dict(l=20, r=20, t=20, b=20)
+DAILY_VRR_TOP = 4.0
+TIME_LAYOUT = dict(hovermode="x unified", margin=MARGIN, legend=LEGEND)
 
 
 def _finish(fig: go.Figure) -> go.Figure:
@@ -32,6 +31,39 @@ def _finish(fig: go.Figure) -> go.Figure:
 
 
 LOG_TICKS = [50, 100, 200, 500, 1000, 2000, 5000, 10000]
+HEADROOM = 0.08
+
+
+def _finite(*columns) -> np.ndarray:
+    values = np.concatenate([np.asarray(c, dtype=float).ravel() for c in columns])
+    return values[np.isfinite(values)]
+
+
+def _to_top(*columns, share: float = HEADROOM) -> list[float] | None:
+    """Axis range from zero to the largest value plus a margin, so no line touches the top edge."""
+    values = _finite(*columns)
+    if not values.size or values.max() <= 0:
+        return None
+    return [0.0, float(values.max()) * (1 + share)]
+
+
+def _padded(*columns, share: float = HEADROOM) -> list[float] | None:
+    """Axis range around the data with a margin at both ends."""
+    values = _finite(*columns)
+    if not values.size:
+        return None
+    low, high = float(values.min()), float(values.max())
+    pad = (high - low) * share or abs(high) * share or 1.0
+    return [low - pad, high + pad]
+
+
+def _log_padded(*columns, factor: float = 1.25) -> list[float] | None:
+    """Log-axis range (in powers of ten) with a margin at both ends."""
+    values = _finite(*columns)
+    values = values[values > 0]
+    if not values.size:
+        return None
+    return [float(np.log10(values.min() / factor)), float(np.log10(values.max() * factor))]
 
 
 def _rate_label(monthly: bool) -> str:
@@ -141,7 +173,7 @@ def production(
     fig.update_yaxes(
         title_text=f"Oil and water ({unit})", rangemode="tozero", range=[0, top * 1.15] if top else None, row=1, col=1
     )
-    fig.update_yaxes(title_text=f"Gas ({unit})", rangemode="tozero", row=2, col=1)
+    fig.update_yaxes(title_text=f"Gas ({unit})", range=_to_top(series["gas"]), row=2, col=1)
     fig.update_layout(height=560, **TIME_LAYOUT)
     return _finish(fig)
 
@@ -192,17 +224,35 @@ def voidage(
     ]
     for trace in traces:
         fig.add_trace(trace, row=1, col=1)
+    vrr = series["vrr"] if monthly else series["vrr"].clip(upper=DAILY_VRR_TOP)
     fig.add_trace(
         go.Scatter(
             x=x,
-            y=series["vrr"],
+            y=vrr,
             name="VRR",
             line=dict(color=style.VRR, width=1.2),
-            hovertemplate="VRR: %{y:.2f}<extra></extra>",
+            customdata=series["vrr"],
+            hovertemplate="VRR: %{customdata:.2f}<extra></extra>",
         ),
         row=2,
         col=1,
     )
+    if not monthly:
+        above = series[series["vrr"] > DAILY_VRR_TOP]
+        if len(above):
+            fig.add_trace(
+                go.Scatter(
+                    x=above.index,
+                    y=[DAILY_VRR_TOP] * len(above),
+                    mode="markers",
+                    name=f"VRR above {DAILY_VRR_TOP:g}, off the scale",
+                    marker=dict(symbol="triangle-up", size=8, color=style.VRR),
+                    customdata=above["vrr"],
+                    hovertemplate="VRR: %{customdata:.2f}, off the scale<extra></extra>",
+                ),
+                row=2,
+                col=1,
+            )
     fig.add_trace(
         go.Scatter(
             x=x,
@@ -216,9 +266,12 @@ def voidage(
     )
     fig.add_hline(y=1.0, line=dict(color=style.REFERENCE, dash="dash", width=1), row=2, col=1)
     _stop_bands(fig, stops, start, end, subplots=True)
-    fig.update_yaxes(title_text=unit, rangemode="tozero", row=1, col=1)
+    fig.update_yaxes(title_text=unit, range=_to_top(injected, withdrawn), row=1, col=1)
     fig.update_yaxes(
-        title_text="VRR, surface volumes", rangemode="tozero", range=None if monthly else [0, 4], row=2, col=1
+        title_text="VRR, surface volumes",
+        range=_to_top(series["vrr"], series["cum_vrr"]) if monthly else [0, DAILY_VRR_TOP * (1 + HEADROOM)],
+        row=2,
+        col=1,
     )
     fig.update_layout(height=560, **TIME_LAYOUT)
     return _finish(fig)
@@ -264,8 +317,10 @@ def phase(
             fig, "Gas booked to every well with one field-wide ratio", style.REGIME_FILL.replace("0.10", "0.6"), row=2
         )
     _stop_bands(fig, stops, start, end, subplots=True)
-    fig.update_yaxes(title_text="Water cut (%)", range=[0, 100], row=1, col=1)
-    fig.update_yaxes(title_text="GOR (Sm³/Sm³)", row=2, col=1)
+    fig.update_yaxes(
+        title_text="Water cut (%)", range=[0, 100 * (1 + HEADROOM)], tickvals=[0, 20, 40, 60, 80, 100], row=1, col=1
+    )
+    fig.update_yaxes(title_text="GOR (Sm³/Sm³)", range=_padded(series["gor"]), row=2, col=1)
     fig.update_layout(height=520, **TIME_LAYOUT)
     return _finish(fig)
 
@@ -284,9 +339,11 @@ def cumulative_injection(cumulative: pd.DataFrame) -> go.Figure:
     )
     fig.update_layout(
         height=380,
-        margin=dict(l=20, r=20, t=30, b=20),
+        margin=MARGIN,
         xaxis_title="Cumulative water injected (million Sm³)",
         yaxis_title="Cumulative oil (million Sm³)",
+        xaxis_range=_padded(cumulative["cum_wi"], share=0.02),
+        yaxis_range=_padded(cumulative["cum_oil"]),
         showlegend=False,
     )
     return _finish(fig)
@@ -303,8 +360,9 @@ def efficiency_by_year(efficiency: pd.Series) -> go.Figure:
     )
     fig.update_layout(
         height=380,
-        margin=dict(l=20, r=20, t=30, b=20),
+        margin=MARGIN,
         yaxis_title="Oil per unit of water injected (Sm³/Sm³)",
+        yaxis_range=_to_top(efficiency.values),
         bargap=0.35,
         showlegend=False,
     )
@@ -333,11 +391,11 @@ def rate_against_cumulative(curve: pd.DataFrame) -> go.Figure:
         )
     fig.update_layout(
         height=420,
-        margin=dict(l=20, r=20, t=30, b=20),
+        margin=MARGIN,
         xaxis_title="Well's cumulative oil (million Sm³)",
         yaxis_title="Oil rate while flowing (Sm³/d, log scale)",
         yaxis_type="log",
-        yaxis=dict(tickvals=LOG_TICKS, ticktext=[f"{v:,}" for v in LOG_TICKS]),
-        legend=dict(orientation="h", y=1.1),
+        yaxis=dict(tickvals=LOG_TICKS, ticktext=[f"{v:,}" for v in LOG_TICKS], range=_log_padded(curve["oil_rate"])),
+        legend=LEGEND,
     )
     return _finish(fig)

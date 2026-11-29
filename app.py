@@ -27,6 +27,9 @@ st.markdown("""
     h4 { color: #2980B9; font-weight: 500; } /* Blue for Sub-sections */
     h5 { color: #7F8C8D; font-weight: 500; }
 
+    /* Room above each section heading */
+    [data-testid="stMain"] h3 { padding-top: 2.25rem; }
+
     /* Metric Cards (Dark Console) */
     div[data-testid="stMetric"] {
         background-color: #161B22;
@@ -48,6 +51,27 @@ st.markdown("""
         font-variant-numeric: tabular-nums;
         font-weight: 500;
         letter-spacing: -0.02em;
+        font-size: clamp(1.5rem, 2.3vw, 2.25rem);
+    }
+
+    /* Card labels wrap instead of being cut off, and values line up along the bottom */
+    [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) [data-testid="stVerticalBlock"],
+    [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) [data-testid="stElementContainer"] {
+        height: 100%;
+    }
+    div[data-testid="stMetric"],
+    div[data-testid="stMetric"] > div {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    div[data-testid="stMetric"] [data-testid="stMetricLabel"] [data-testid="stMarkdownContainer"],
+    div[data-testid="stMetric"] [data-testid="stMetricLabel"] p {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        text-wrap: balance;
     }
 
     /* Glassmorphism Insight Box Class */
@@ -193,11 +217,10 @@ if page == "1. Field Overview":
     c2.metric("Water cut (%)", f"{h.water_cut:.1f}")
     c3.metric("VRR, surface volumes", f"{h.vrr:.2f}")
     c4.metric("Cumulative VRR", f"{h.cum_vrr:.2f}")
-    c5.metric("Shut-in pressure (bar)", "None" if h.shut_in_pressure is None else f"{h.shut_in_pressure:.1f}")
-    shut_in = "" if h.shut_in_well is None else f" Shut-in pressure: {h.shut_in_well}, {h.shut_in_date:%d %B %Y}."
+    c5.metric("Cumulative oil (million\u00a0Sm³)", f"{h.cum_oil:.2f}")
     st.caption(
         f"{period_label(h)}. Producers: {wells_label(h.producers)}. Injectors: {wells_label(h.injectors)}."
-        f" Cumulative VRR from the start of the record to {h.end:%d %B %Y}.{shut_in}"
+        f" Cumulative figures run from the start of the record to {h.end:%d %B %Y}."
     )
 
     series = in_window(tables["monthly"] if is_monthly else tables["daily"], start, end, is_monthly)

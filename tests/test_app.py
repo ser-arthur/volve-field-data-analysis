@@ -5,6 +5,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 ROOT = Path(__file__).resolve().parents[1]
+CUM_OIL = "Cumulative oil (million\u00a0Sm³)"
 
 
 @pytest.fixture
@@ -26,12 +27,12 @@ def test_field_overview_cards_for_the_full_record(app):
         "Water cut (%)": "80.2",
         "VRR, surface volumes": "1.05",
         "Cumulative VRR": "1.20",
-        "Shut-in pressure (bar)": "299.5",
+        CUM_OIL: "10.03",
     }
     caption = " ".join(c.value for c in app.caption)
     assert "August 2016" in caption
     assert "Producers: F-11, F-12, F-5" in caption
-    assert "F-14, 29 July 2016" in caption
+    assert "to 31 August 2016" in caption
 
 
 def test_field_overview_draws_five_sections_of_charts(app):
@@ -58,6 +59,7 @@ def test_cards_follow_the_date_range(app):
     assert not app.exception
     assert metrics(app)["Oil rate (Sm³/d)"] == "1,498"
     assert metrics(app)["Water cut (%)"] == "82.9"
+    assert metrics(app)[CUM_OIL] == "7.56"
     assert "December 2012" in " ".join(c.value for c in app.caption)
 
 

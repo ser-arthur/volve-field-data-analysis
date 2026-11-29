@@ -14,7 +14,7 @@ from dataclasses import field as dataclass_field
 import numpy as np
 import pandas as pd
 
-from volve import pressure, rates
+from volve import rates
 
 VOLUMES = ["oil", "gas", "water", "wi"]
 WATER_ARRIVAL_CUT = 5.0
@@ -75,7 +75,9 @@ def field_series(days: pd.DataFrame, monthly: bool) -> pd.DataFrame:
 
     Monthly rates are monthly volumes divided by the days in the month. Daily
     ratios are left blank on days with under MIN_LIQUID_FOR_RATIO Sm³ of liquid,
-    where a few cubic metres would make them meaningless.
+    where a few cubic metres would make them meaningless, and on days when a
+    volume was booked as a negative figure. The negative figures stay in the
+    rates and cumulative totals, which they correct.
     """
     if monthly:
         source = field_monthly(days)
@@ -96,7 +98,8 @@ def field_series(days: pd.DataFrame, monthly: bool) -> pd.DataFrame:
         source = field_daily(days)
         series = source[["oil", "water", "gas", "wi", "water_cut", "gor", "vrr"]].copy()
         small = (source["oil"] + source["water"]) < MIN_LIQUID_FOR_RATIO
-        series.loc[small, ["water_cut", "gor", "vrr"]] = np.nan
+        negative = (source[["oil", "water", "gas"]] < 0).any(axis=1)
+        series.loc[small | negative, ["water_cut", "gor", "vrr"]] = np.nan
         cumulative = source[["oil", "water", "wi"]].cumsum()
         series["cum_vrr"] = _ratio(cumulative["wi"], cumulative["oil"] + cumulative["water"])
     series["liquid"] = series["oil"] + series["water"]
@@ -220,11 +223,9 @@ class Headline:
     water_cut: float
     vrr: float
     cum_vrr: float
+    cum_oil: float
     producers: list[str] = dataclass_field(default_factory=list)
     injectors: list[str] = dataclass_field(default_factory=list)
-    shut_in_well: str | None = None
-    shut_in_date: pd.Timestamp | None = None
-    shut_in_pressure: float | None = None
 
 
 def _complete_month(days: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> pd.Period | None:
@@ -246,7 +247,6 @@ def headline(days: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> Head
     liquid = totals["oil"] + totals["water"]
     to_date = present[present["date"] <= end][["oil", "water", "wi"]].sum()
     wells = active_wells(days, start, end)
-    latest = pressure.latest_stabilised(pressure.shut_in_readings(days), until=end)
     return Headline(
         start=start,
         end=end,
@@ -255,9 +255,7 @@ def headline(days: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> Head
         water_cut=100 * totals["water"] / liquid if liquid else np.nan,
         vrr=totals["wi"] / liquid if liquid else np.nan,
         cum_vrr=to_date["wi"] / (to_date["oil"] + to_date["water"]),
+        cum_oil=to_date["oil"] / 1e6,
         producers=wells["producers"],
         injectors=wells["injectors"],
-        shut_in_well=None if latest is None else latest["well"],
-        shut_in_date=None if latest is None else latest["date"],
-        shut_in_pressure=None if latest is None else float(latest["dhp"]),
     )

@@ -128,9 +128,7 @@ def test_headline_for_the_full_record_describes_august_2016(days):
     assert h.cum_vrr == pytest.approx(1.196, abs=0.0005)
     assert h.producers == ["F-11", "F-12", "F-5"]
     assert h.injectors == ["F-4"]
-    assert h.shut_in_well == "F-14"
-    assert h.shut_in_date == pd.Timestamp("2016-07-29")
-    assert h.shut_in_pressure == pytest.approx(299.5, abs=0.1)
+    assert h.cum_oil == pytest.approx(10.0285, abs=0.0001)
 
 
 def test_headline_follows_the_selected_range(days):
@@ -139,6 +137,7 @@ def test_headline_follows_the_selected_range(days):
     assert h.oil_rate == pytest.approx(1498.2, abs=0.1)
     assert h.water_cut == pytest.approx(82.9, abs=0.05)
     assert h.vrr == pytest.approx(1.103, abs=0.001)
+    assert h.cum_oil == pytest.approx(7.5608, abs=0.0001)
 
 
 def test_headline_for_a_range_inside_one_month_uses_the_range(days):
@@ -147,3 +146,13 @@ def test_headline_for_a_range_inside_one_month_uses_the_range(days):
     assert h.start == pd.Timestamp("2016-09-01")
     assert h.oil_rate == pytest.approx(8609 / 17, abs=0.5)
     assert h.producers == ["F-11"]
+
+
+def test_daily_ratios_are_blank_on_days_with_a_negative_volume(days):
+    series = field.field_series(days, monthly=False)
+    negative_days = sorted(days.loc[days["negative_volume"], "date"].unique())
+    assert [str(d.date()) for d in negative_days] == ["2008-04-23", "2009-03-03", "2012-08-13"]
+    assert series.loc[negative_days, ["water_cut", "gor", "vrr"]].isna().all().all()
+    assert series.loc[pd.Timestamp("2012-08-13"), "water"] == pytest.approx(-517.03, abs=0.01)
+    assert series["water_cut"].dropna().between(0, 100).all()
+    assert (series["gor"].dropna() > 0).all()
