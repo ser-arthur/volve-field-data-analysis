@@ -31,7 +31,7 @@ def test_field_overview_cards_for_the_full_record(app):
     }
     caption = " ".join(c.value for c in app.caption)
     assert "August 2016" in caption
-    assert "Producers: F-11, F-12, F-5" in caption
+    assert "Producers: F-12, F-11, F-5" in caption
     assert "to 31 August 2016" in caption
 
 
@@ -104,7 +104,7 @@ def test_well_page_opens_on_f14_over_its_life(app):
 
 def test_well_lists_follow_each_wells_role(app):
     page = _well_page(app)
-    assert page.selectbox[0].options == ["F-1 C", "F-11", "F-12", "F-14", "F-15 D", "F-5"]
+    assert page.selectbox[0].options == ["F-12", "F-14", "F-11", "F-15 D", "F-1 C", "F-5"]
     next(r for r in page.radio if r.label == "Well type:").set_value("Injectors").run()
     assert page.selectbox[0].options == ["F-4", "F-5"]
 

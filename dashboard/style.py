@@ -8,6 +8,7 @@ background. SHUT_IN (white) was checked against every well colour, since
 shut-in readings sit on each well's flowing-pressure line.
 """
 
+BACKGROUND = "#0E1117"
 BODY_FONT = "Outfit, sans-serif"
 NUMBER_FONT = "Martian Mono, monospace"
 

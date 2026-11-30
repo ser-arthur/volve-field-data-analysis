@@ -356,8 +356,9 @@ elif page == "2. Well Diagnostics":
             )
 
             st.markdown("### 5. Activity by Well")
-            order = list(dict.fromkeys(producers + well_tables["roles"][wells.INJECTOR]))
-            st.plotly_chart(well_figures.activity(wells.activity(days, start, end), order), width="stretch")
+            st.plotly_chart(
+                well_figures.activity(wells.activity(days, start, end), wells.activity_rows(days)), width="stretch"
+            )
 
         with tab3:
             readings = in_range(well_tables["readings"], start, end)

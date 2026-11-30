@@ -119,12 +119,15 @@ def vrr_deficit_months(monthly: pd.DataFrame) -> list[pd.Period]:
 
 
 def active_wells(days: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> dict[str, list[str]]:
+    """Wells that produced or injected in the range, each list in the order the wells started in that role."""
     producing, injecting = _active(days)
-    in_range = lambda frame: frame[frame["date"].between(start, end)]  # noqa: E731
-    return {
-        "producers": sorted(in_range(producing)["well"].unique()),
-        "injectors": sorted(in_range(injecting)["well"].unique()),
-    }
+
+    def in_start_order(frame: pd.DataFrame) -> list[str]:
+        started = frame.groupby("well")["date"].min().sort_values()
+        present = set(frame.loc[frame["date"].between(start, end), "well"])
+        return [well for well in started.index if well in present]
+
+    return {"producers": in_start_order(producing), "injectors": in_start_order(injecting)}
 
 
 def water_arrival(days: pd.DataFrame) -> dict:

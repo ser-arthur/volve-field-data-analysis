@@ -39,7 +39,7 @@ def _with_roles(days: pd.DataFrame) -> pd.DataFrame:
 
 
 def lives(days: pd.DataFrame) -> pd.DataFrame:
-    """First and last day of each well's life in each role."""
+    """First and last day of each well's life in each role: producers first, then injectors, each by start date."""
     days = _with_roles(days)
     rows = []
     for (well, role), group in days.groupby(["well", "role"]):
@@ -47,12 +47,15 @@ def lives(days: pd.DataFrame) -> pd.DataFrame:
         if active.empty:
             continue
         rows.append({"well": well, "role": role, "start": active.min(), "end": active.max()})
-    return pd.DataFrame(rows).sort_values(["role", "well"]).reset_index(drop=True)
+    found = pd.DataFrame(rows)
+    rank = found["role"].map({PRODUCER: 0, INJECTOR: 1})
+    return found.assign(rank=rank).sort_values(["rank", "start"]).drop(columns="rank").reset_index(drop=True)
 
 
 def wells_by_role(days: pd.DataFrame) -> dict[str, list[str]]:
+    """Producers and injectors, each in the order the wells started in that role."""
     found = lives(days)
-    return {role: sorted(found.loc[found["role"] == role, "well"]) for role in (PRODUCER, INJECTOR)}
+    return {role: list(found.loc[found["role"] == role, "well"]) for role in (PRODUCER, INJECTOR)}
 
 
 def well_days(days: pd.DataFrame, well: str, role: str) -> pd.DataFrame:
@@ -165,10 +168,28 @@ def rate_while_flowing(days: pd.DataFrame, start: pd.Timestamp, end: pd.Timestam
     return pd.DataFrame(rows, columns=["well", "year", "oil", "hours", "rate"])
 
 
+def activity_rows(days: pd.DataFrame) -> list[tuple[str, str]]:
+    """(label, well) for each row of the activity chart, in the order of lives().
+
+    A well with one life is labelled by its name; F-5, with two, gets a row for each role.
+    """
+    found = lives(days)
+    twice = set(found.loc[found["well"].duplicated(), "well"])
+    return [(_row_label(life.well, life.role, twice), life.well) for life in found.itertuples()]
+
+
+def _row_label(well: str, role: str, twice: set[str]) -> str:
+    if well not in twice:
+        return well
+    return f"{well} {'producing' if role == PRODUCER else 'injecting'}"
+
+
 def activity(days: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> pd.DataFrame:
-    """What each well was doing on each day of its life in each role: one of ACTIVITY, by date and well."""
+    """What each well was doing on each day of its life in each role: one of ACTIVITY, by date and row."""
+    found = lives(days)
+    twice = set(found.loc[found["well"].duplicated(), "well"])
     frames = []
-    for life in lives(days).itertuples():
+    for life in found.itertuples():
         mine = well_days(days, life.well, life.role).reset_index()
         mine = _in_range(mine, start, end)
         hours = mine["hours"].fillna(0)
@@ -178,9 +199,18 @@ def activity(days: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> pd.D
             [f"{verb} all day", f"{verb} part of the day"],
             "shut in",
         )
-        frames.append(pd.DataFrame({"date": mine["date"], "well": life.well, "state": state}))
-    found = pd.concat(frames, ignore_index=True)
-    return found.drop_duplicates(["date", "well"], keep="last")
+        frames.append(
+            pd.DataFrame(
+                {
+                    "date": mine["date"],
+                    "well": life.well,
+                    "role": life.role,
+                    "row": _row_label(life.well, life.role, twice),
+                    "state": state,
+                }
+            )
+        )
+    return pd.concat(frames, ignore_index=True)
 
 
 def summary(days: pd.DataFrame, well: str, role: str, start: pd.Timestamp, end: pd.Timestamp) -> dict | None:

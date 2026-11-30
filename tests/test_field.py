@@ -54,7 +54,7 @@ def test_producers_and_injectors_counted_per_month(monthly):
 
 def test_wells_active_in_august_2016(days):
     active = field.active_wells(days, pd.Timestamp("2016-08-01"), pd.Timestamp("2016-08-31"))
-    assert active == {"producers": ["F-11", "F-12", "F-5"], "injectors": ["F-4"]}
+    assert active == {"producers": ["F-12", "F-11", "F-5"], "injectors": ["F-4"]}
 
 
 def test_field_daily_volumes_are_daily_rates(days):
@@ -126,7 +126,7 @@ def test_headline_for_the_full_record_describes_august_2016(days):
     assert h.water_cut == pytest.approx(80.2, abs=0.05)
     assert h.vrr == pytest.approx(1.05, abs=0.005)
     assert h.cum_vrr == pytest.approx(1.196, abs=0.0005)
-    assert h.producers == ["F-11", "F-12", "F-5"]
+    assert h.producers == ["F-12", "F-11", "F-5"]
     assert h.injectors == ["F-4"]
     assert h.cum_oil == pytest.approx(10.0285, abs=0.0001)
 

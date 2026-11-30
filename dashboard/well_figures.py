@@ -27,18 +27,12 @@ from dashboard.figures import (
     _to_top,
 )
 from volve import events as volve_events
-from volve import wells
 
 WATER_CUT_RANGE = [0, 100 * (1 + HEADROOM)]
 WATER_CUT_TICKS = [0, 20, 40, 60, 80, 100]
 
-ACTIVITY_COLOURS = {
-    "producing all day": style.OIL,
-    "producing part of the day": "#86D8A6",
-    "injecting all day": style.INJECTION,
-    "injecting part of the day": "#C9A2DC",
-    "shut in": "#6B7280",
-}
+PART_DAY_SHARE = 0.6
+SHUT_IN_CELL = "#252A33"
 
 
 def _well_colour(well: str) -> str:
@@ -310,18 +304,37 @@ def rate_while_flowing(table: pd.DataFrame) -> go.Figure:
     return _finish(fig)
 
 
-def activity(table: pd.DataFrame, order: list[str]) -> go.Figure:
-    """What each well was doing on each day, one row per well."""
-    states = list(wells.ACTIVITY)
-    codes = {state: i for i, state in enumerate(states)}
-    wide = table.assign(code=table["state"].map(codes)).pivot(index="well", columns="date", values="code")
-    wide = wide.reindex([w for w in order if w in wide.index])
-    n = len(states)
+def _faded(colour: str, share: float = PART_DAY_SHARE) -> str:
+    """The colour laid at `share` opacity over the page background."""
+    mixed = [
+        round(int(colour[i : i + 2], 16) * share + int(style.BACKGROUND[i : i + 2], 16) * (1 - share))
+        for i in (1, 3, 5)
+    ]
+    return "#{:02X}{:02X}{:02X}".format(*mixed)
+
+
+def activity(table: pd.DataFrame, rows: list[tuple[str, str]]) -> go.Figure:
+    """One row per well and role in the well's colour: bright on stream all day, faded part of the day, dark shut in."""
+    rows = [(label, well) for label, well in rows if label in set(table["row"])]
+    kinds = ["all day", "part of the day", "shut in"]
+    colours, codes = [], {}
+    for label, well in rows:
+        for kind in kinds:
+            codes[(label, kind)] = len(colours)
+            colour = _well_colour(well)
+            colours.append(
+                colour if kind == "all day" else _faded(colour) if kind == "part of the day" else SHUT_IN_CELL
+            )
+    kind = np.select(
+        [table["state"].str.endswith("all day"), table["state"].str.endswith("part of the day")], kinds[:2], kinds[2]
+    )
+    coded = table.assign(code=[codes[key] for key in zip(table["row"], kind)])
+    wide = coded.pivot(index="row", columns="date", values="code").reindex([label for label, _ in rows])
+    states = coded.pivot(index="row", columns="date", values="state").reindex(wide.index)
+    n = len(colours)
     scale = []
-    for i, state in enumerate(states):
-        scale += [[i / n, ACTIVITY_COLOURS[state]], [(i + 1) / n, ACTIVITY_COLOURS[state]]]
-    labels = np.array(states, dtype=object)[np.nan_to_num(wide.to_numpy(), nan=0).astype(int)]
-    labels[np.isnan(wide.to_numpy())] = "outside the well's life"
+    for i, colour in enumerate(colours):
+        scale += [[i / n, colour], [(i + 1) / n, colour]]
     fig = go.Figure(
         go.Heatmap(
             z=wide.to_numpy(),
@@ -331,14 +344,14 @@ def activity(table: pd.DataFrame, order: list[str]) -> go.Figure:
             zmax=n - 0.5,
             colorscale=scale,
             showscale=False,
-            customdata=labels,
+            customdata=states.fillna("outside the well's life").to_numpy(),
             hovertemplate="%{y}, %{x|%d %b %Y}: %{customdata}<extra></extra>",
             ygap=3,
         )
     )
-    for state in states:
-        if state in set(table["state"]):
-            _swatch(fig, state.capitalize(), ACTIVITY_COLOURS[state])
+    _swatch(fig, "Bright: on stream all day", style.SHUT_IN)
+    _swatch(fig, "Faded: on stream part of the day", _faded(style.SHUT_IN))
+    _swatch(fig, "Dark: shut in", SHUT_IN_CELL)
     fig.update_layout(
         height=170 + 34 * len(wide),
         margin=dict(MARGIN, t=90),

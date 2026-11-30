@@ -119,11 +119,22 @@ def test_f12_pressure_shows_the_failed_gauge(days, readings):
     assert any(t.name == "Gauge failed, no reading" for t in fig.data)
 
 
-def test_activity_has_one_row_per_well_in_a_fixed_order(days):
-    order = ["F-1 C", "F-11", "F-12", "F-14", "F-15 D", "F-5", "F-4"]
-    fig = well_figures.activity(wells.activity(days, START, END), order)
-    assert list(fig.data[0].y) == order
-    assert {t.name for t in fig.data[1:]} == {s.capitalize() for s in wells.ACTIVITY}
+def test_activity_rows_are_in_each_wells_colour(days):
+    fig = well_figures.activity(wells.activity(days, START, END), wells.activity_rows(days))
+    heat = fig.data[0]
+    assert list(heat.y) == ["F-12", "F-14", "F-11", "F-15 D", "F-1 C", "F-5 producing", "F-4", "F-5 injecting"]
+    colours = [step[1] for step in heat.colorscale[::2]]
+    for i, (label, well) in enumerate(wells.activity_rows(days)):
+        assert colours[3 * i] == style.WELLS[well]
+        assert colours[3 * i + 2] == well_figures.SHUT_IN_CELL
+    f14 = list(heat.y).index("F-14")
+    shut = [c for c, s in zip(heat.z[f14], heat.customdata[f14]) if s == "shut in"]
+    assert shut and set(shut) == {3 * f14 + 2}
+    assert [t.name for t in fig.data[1:]] == [
+        "Bright: on stream all day",
+        "Faded: on stream part of the day",
+        "Dark: shut in",
+    ]
 
 
 def test_well_colours_follow_the_well(days, readings):

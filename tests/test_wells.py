@@ -8,7 +8,7 @@ START, END = pd.Timestamp("2008-02-12"), pd.Timestamp("2016-09-17")
 
 def test_producers_and_injectors_by_role(days):
     assert wells.wells_by_role(days) == {
-        "producer": ["F-1 C", "F-11", "F-12", "F-14", "F-15 D", "F-5"],
+        "producer": ["F-12", "F-14", "F-11", "F-15 D", "F-1 C", "F-5"],
         "injector": ["F-4", "F-5"],
     }
 
@@ -99,6 +99,19 @@ def test_rate_while_flowing_by_year(days):
     assert found[("F-12", 2015)] == 568
     assert found[("F-14", 2016)] == 119
     assert found[("F-5", 2016)] == 332
+
+
+def test_lives_list_producers_then_injectors_each_by_start_date(days):
+    assert wells.activity_rows(days) == [
+        ("F-12", "F-12"),
+        ("F-14", "F-14"),
+        ("F-11", "F-11"),
+        ("F-15 D", "F-15 D"),
+        ("F-1 C", "F-1 C"),
+        ("F-5 producing", "F-5"),
+        ("F-4", "F-4"),
+        ("F-5 injecting", "F-5"),
+    ]
 
 
 def test_activity_covers_every_day_of_every_life(days):
