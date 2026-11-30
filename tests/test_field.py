@@ -1,7 +1,8 @@
+import numpy as np
 import pandas as pd
 import pytest
 
-from volve import field
+from volve import field, wells
 
 
 @pytest.fixture(scope="module")
@@ -107,6 +108,7 @@ def test_six_field_stops_of_five_days_or_more(days):
 def test_oil_gained_per_unit_of_water_injected_falls_after_2008(days):
     efficiency = field.injection_efficiency(days)
     assert efficiency.loc[2008] == pytest.approx(0.73, abs=0.01)
+    assert efficiency.loc[2010] == pytest.approx(0.37, abs=0.005)
     assert efficiency.loc[2012:2016].between(0.15, 0.27).all()
 
 
@@ -156,3 +158,88 @@ def test_daily_ratios_are_blank_on_days_with_a_negative_volume(days):
     assert series.loc[pd.Timestamp("2012-08-13"), "water"] == pytest.approx(-517.03, abs=0.01)
     assert series["water_cut"].dropna().between(0, 100).all()
     assert (series["gor"].dropna() > 0).all()
+
+
+# Figures quoted in the page text (docs/copy-register.md).
+
+
+def test_record_span(days):
+    on_stream = days.loc[days["hours"] > 0, "date"]
+    assert (on_stream.min(), on_stream.max()) == (pd.Timestamp("2008-02-12"), pd.Timestamp("2016-09-17"))
+
+
+def test_only_f12_and_f14_produced_in_the_peak_month(days, monthly):
+    december = days[(days["date"].dt.to_period("M") == pd.Period("2008-12")) & (days["oil"] > 0)]
+    assert sorted(december["well"].unique()) == ["F-12", "F-14"]
+    assert monthly.loc[pd.Period("2008-12"), "producers"] == 2
+
+
+def test_field_oil_by_year_2013_to_2015(days):
+    by_year = days.groupby([days["date"].dt.year, "well"])["oil"].sum().unstack(fill_value=0) / 1e3
+    assert by_year.sum(axis=1).loc[2013:2015].round(0).tolist() == [558, 743, 862]
+    newer = by_year[["F-11", "F-15 D", "F-1 C"]].sum(axis=1)
+    assert newer[2013] < newer[2014] < newer[2015]
+    assert by_year.loc[2014:2015, "F-12"].round(0).tolist() == [58, 200]
+    assert by_year.loc[2013:2015, "F-14"].round(0).tolist() == [264, 152, 78]
+
+
+def test_life_totals(days):
+    totals = days[["oil", "water", "wi"]].sum() / 1e6
+    assert totals.round(3).to_dict() == {"oil": 10.037, "water": 15.319, "wi": 30.33}
+    produced = totals["oil"] + totals["water"]
+    assert (round(totals["wi"], 1), round(produced, 1)) == (30.3, 25.4)
+    assert totals["wi"] / produced == pytest.approx(1.196, abs=0.0005)
+
+
+def test_bo_at_which_life_vrr_is_one(days):
+    totals = days[["oil", "water", "wi"]].sum()
+    assert (totals["wi"] - totals["water"]) / totals["oil"] == pytest.approx(1.4956, abs=0.0001)
+
+
+def test_field_gor_range(monthly):
+    gor = monthly["gor"].dropna()
+    assert (gor.idxmin(), round(gor.min(), 1)) == (pd.Period("2009-06"), 136.6)
+    assert (gor.idxmax(), round(gor.max(), 1)) == (pd.Period("2016-09"), 169.4)
+
+
+def test_one_gas_oil_ratio_on_wells_with_very_different_water_cuts(days):
+    day = days[(days["date"] == pd.Timestamp("2015-06-15")) & (days["oil"] > 0)]
+    cut = 100 * day["water"] / (day["water"] + day["oil"])
+    gor = day["gas"] / day["oil"]
+    assert len(day) == 5
+    assert (round(cut.min(), 2), round(cut.max(), 2)) == (7.19, 94.16)
+    assert (gor.max() - gor.min()) / gor.mean() < field.COMMON_RATIO_SPREAD
+
+
+def test_may_2008_field_water_cut_comes_from_two_days_on_f12(days, monthly):
+    assert monthly.loc[pd.Period("2008-05"), "water_cut"] == pytest.approx(11.5, abs=0.05)
+    may = days[days["date"].dt.to_period("M") == pd.Period("2008-05")]
+    two_days = (may["well"] == "F-12") & may["date"].isin([pd.Timestamp("2008-05-24"), pd.Timestamp("2008-05-25")])
+    rest = may[~two_days]
+    assert 100 * rest["water"].sum() / (rest["water"].sum() + rest["oil"].sum()) < 0.5
+
+
+def test_2008_efficiency_without_oil_before_injection(days):
+    first_injection = days.loc[days["wi"] > 0, "date"].min()
+    assert first_injection == pd.Timestamp("2008-04-23")
+    year = days[days["date"].dt.year == 2008]
+    before = year.loc[year["date"] < first_injection, "oil"].sum()
+    assert before == pytest.approx(190_500, abs=50)
+    assert (year["oil"].sum() - before) / year["wi"].sum() == pytest.approx(0.651, abs=0.0005)
+
+
+def test_oil_rate_follows_oil_fraction(days):
+    curve = field.well_rate_vs_cumulative(days)
+    found = {}
+    for well, start, end in [
+        ("F-12", "2009-01", "2014-11"),
+        ("F-14", "2008-07", "2016-07"),
+        ("F-11", "2015-01", "2016-09"),
+    ]:
+        months = curve[
+            (curve["well"] == well) & (curve["month"] >= pd.Period(start)) & (curve["month"] <= pd.Period(end))
+        ]
+        cut = wells.well_series(days, well, "producer", monthly=True)["water_cut"]
+        oil_fraction = 1 - cut.loc[months["month"].dt.start_time].to_numpy() / 100
+        found[well] = round(float(np.corrcoef(months["oil_rate"], oil_fraction)[0, 1]), 3)
+    assert found == {"F-12": 0.987, "F-14": 0.953, "F-11": 0.868}

@@ -1,13 +1,13 @@
 import pandas as pd
 import streamlit as st
 
-from dashboard import figures, well_figures
+from dashboard import figures, text, well_figures
 from volve import data, events, field, pressure, states, wells
 
 # ==========================================
 # 1. CONFIGURATION & STYLING
 # ==========================================
-st.set_page_config(layout="wide", page_title="Volve Field Analytics", page_icon="🛢️")
+st.set_page_config(layout="wide", page_title=text.APP_TITLE, page_icon=text.PAGE_ICON)
 
 st.markdown(
     """
@@ -128,46 +128,60 @@ def in_range(frame, start, end, column="date"):
     return frame[frame[column].between(start, end)]
 
 
+def shows(*paragraphs):
+    """The 'What it shows' text under a chart; empty paragraphs are skipped."""
+    paragraphs = [p for p in paragraphs if p]
+    if paragraphs:
+        st.markdown(f"{text.SHOWS} {paragraphs[0]}")
+        for paragraph in paragraphs[1:]:
+            st.markdown(paragraph)
+
+
 # ==========================================
 # 2. SIDEBAR NAVIGATION
 # ==========================================
-st.sidebar.title("🛢️ Volve Analytics")
-page = st.sidebar.radio("Navigation:", ["1. Field Overview", "2. Well Diagnostics"])
+st.sidebar.title(text.APP_TITLE)
+page = st.sidebar.radio(text.PAGE_LABEL, [text.FIELD_PAGE, text.WELL_PAGE])
 
 st.sidebar.markdown("---")
-st.sidebar.header("⚙️ Settings")
 
 on_stream = load_field()["days"]
 on_stream = on_stream[on_stream["hours"] > 0]["date"]
 min_date = on_stream.min().date()
 max_date = on_stream.max().date()
 start_date, end_date = st.sidebar.slider(
-    "Analysis Period:", value=(min_date, max_date), min_value=min_date, max_value=max_date, format="YYYY-MM-DD"
+    text.RANGE_LABEL, value=(min_date, max_date), min_value=min_date, max_value=max_date, format="YYYY-MM-DD"
 )
 
-resample_freq = st.sidebar.radio("Data Resolution:", ["Monthly (Smoothed)", "Daily (Granular)"], index=0)
-is_monthly = "Monthly" in resample_freq
+resolution = st.sidebar.radio(text.RESOLUTION_LABEL, [text.MONTHLY, text.DAILY], index=0)
+is_monthly = resolution == text.MONTHLY
+
+st.sidebar.markdown("---")
+st.sidebar.caption(text.CREDIT)
 
 # ==========================================
 # PAGE 1: FIELD OVERVIEW
 # ==========================================
-if page == "1. Field Overview":
-    st.title("Field Analytics Dashboard")
+if page == text.FIELD_PAGE:
+    st.title(text.FIELD_TITLE)
+    st.markdown(text.FIELD_INTRO)
     tables = load_field()
     days = tables["days"]
     start, end = pd.Timestamp(start_date), pd.Timestamp(end_date)
     h = field.headline(days, start, end)
 
-    st.markdown("### Field-Wide Production Metrics")
+    st.markdown(text.SUMMARY_HEADING)
+    help_text = text.FIELD_CARD_HELP
     c1, c2, c3, c4, c5 = st.columns(5)
-    c1.metric("Oil rate (Sm³/d)", f"{h.oil_rate:,.0f}")
-    c2.metric("Water cut (%)", f"{h.water_cut:.1f}")
-    c3.metric("VRR, surface volumes", f"{h.vrr:.2f}")
-    c4.metric("Cumulative VRR", f"{h.cum_vrr:.2f}")
-    c5.metric("Cumulative oil (million Sm³)", f"{h.cum_oil:.2f}")
+    c1.metric("Oil rate (Sm³/d)", f"{h.oil_rate:,.0f}", help=help_text["oil_rate"])
+    c2.metric("Water cut (%)", f"{h.water_cut:.1f}", help=help_text["water_cut"])
+    c3.metric("VRR, surface volumes", f"{h.vrr:.2f}", help=help_text["vrr"])
+    c4.metric("Cumulative VRR", f"{h.cum_vrr:.2f}", help=help_text["cum_vrr"])
+    c5.metric("Cumulative oil (million\u00a0Sm³)", f"{h.cum_oil:.2f}", help=help_text["cum_oil"])
     st.caption(
-        f"{period_label(h)}. Producers: {wells_label(h.producers)}. Injectors: {wells_label(h.injectors)}."
-        f" Cumulative figures run from the start of the record to {h.end:%d %B %Y}."
+        text.summary_caption(
+            period_label(h), h.period is not None, wells_label(h.producers), wells_label(h.injectors), h.end
+        )
     )
 
     series = in_window(tables["monthly"] if is_monthly else tables["daily"], start, end, is_monthly)
@@ -175,18 +189,25 @@ if page == "1. Field Overview":
 
     st.markdown("---")
     st.markdown("### 1. Production")
+    st.caption(text.field_production_plotted(is_monthly))
     st.plotly_chart(
         figures.production(series, tables["arrivals"], tables["crossing"], stops, start, end, is_monthly),
         width="stretch",
     )
+    shows(text.FIELD_PRODUCTION_SHOWS)
 
     st.markdown("### 2. Voidage Replacement")
+    st.caption(text.voidage_plotted(is_monthly))
     st.plotly_chart(figures.voidage(series, stops, start, end, is_monthly), width="stretch")
+    shows(text.VOIDAGE_SHOWS, text.VOIDAGE_LIMIT)
 
     st.markdown("### 3. Water Cut and Gas-Oil Ratio")
+    st.caption(text.phase_plotted(is_monthly))
     st.plotly_chart(figures.phase(series, tables["regimes"], stops, start, end), width="stretch")
+    shows(text.PHASE_SHOWS, text.PHASE_ALLOCATION, text.PHASE_MAY_2008)
 
     st.markdown("### 4. Injection Efficiency")
+    st.caption(text.EFFICIENCY_PLOTTED)
     c1, c2 = st.columns(2)
     with c1:
         st.plotly_chart(figures.cumulative_injection(tables["cumulative"].loc[start:end]), width="stretch")
@@ -196,20 +217,24 @@ if page == "1. Field Overview":
             figures.efficiency_by_year(efficiency[(efficiency.index >= start.year) & (efficiency.index <= end.year)]),
             width="stretch",
         )
+    shows(text.EFFICIENCY_SHOWS)
 
     st.markdown("### 5. Oil Rate Against Cumulative Oil")
+    st.caption(text.RATE_CUMULATIVE_PLOTTED)
     curve = tables["curve"]
     month_start = curve["month"].dt.start_time
     st.plotly_chart(
         figures.rate_against_cumulative(curve[(month_start >= start.to_period("M").start_time) & (month_start <= end)]),
         width="stretch",
     )
+    shows(text.RATE_CUMULATIVE_SHOWS)
 
 # ==========================================
 # PAGE 2: WELL DIAGNOSTICS
 # ==========================================
-elif page == "2. Well Diagnostics":
-    st.title("Well Performance Diagnostics")
+elif page == text.WELL_PAGE:
+    st.title(text.WELL_TITLE)
+    st.markdown(text.WELL_INTRO)
     tables = load_field()
     days = tables["days"]
     well_tables = load_wells()
@@ -233,22 +258,16 @@ elif page == "2. Well Diagnostics":
     def well_heading():
         st.markdown(f"### {selected_well}")
         if summary is None:
-            st.info(
-                f"{selected_well} has no days as {'a producer' if role == wells.PRODUCER else 'an injector'}"
-                f" in the selected range. Its life in that role runs from {life['start']:%d %b %Y}"
-                f" to {life['end']:%d %b %Y}."
-            )
+            st.info(text.well_outside_range(selected_well, role, life["start"], life["end"]))
             return False
         volume = "Oil produced" if role == wells.PRODUCER else "Water injected"
         rate = "Oil rate while flowing" if role == wells.PRODUCER else "Injection rate while injecting"
+        help_text = text.WELL_CARD_HELP
         c1, c2, c3 = st.columns(3)
-        c1.metric(f"{volume} (million Sm³)", f"{summary['volume']:.2f}")
-        c2.metric("Uptime (% of hours)", f"{summary['uptime']:.1f}")
-        c3.metric(f"{rate} (Sm³/d)", f"{summary['rate']:,.0f}")
-        st.caption(
-            f"{summary['start']:%d %b %Y} to {summary['end']:%d %b %Y}: the part of {selected_well}'s life as"
-            f" {'a producer' if role == wells.PRODUCER else 'an injector'} inside the selected range."
-        )
+        c1.metric(f"{volume} (million\u00a0Sm³)", f"{summary['volume']:.2f}", help=help_text[volume])
+        c2.metric("Uptime (% of hours)", f"{summary['uptime']:.1f}", help=help_text["Uptime"])
+        c3.metric(f"{rate} (Sm³/d)", f"{summary['rate']:,.0f}", help=help_text[rate])
+        st.caption(text.well_caption(selected_well, role, summary["start"], summary["end"]))
         return True
 
     if role == wells.PRODUCER:
@@ -263,20 +282,26 @@ elif page == "2. Well Diagnostics":
                 marked = events.for_well(selected_well, lo, hi)
 
                 st.markdown("### 1. Production")
+                has_arrival = bool(arrivals) and lo <= arrivals[selected_well].start_time <= hi
+                st.caption(text.well_production_plotted(selected_well, is_monthly, has_arrival, bool(marked)))
                 st.plotly_chart(
                     figures.production(
                         series, arrivals, None, stops, lo, hi, is_monthly, figures.WELL_STOP_LABEL, marked
                     ),
                     width="stretch",
                 )
+                for event in marked:
+                    st.markdown(f"**{event.when}.** {event.note}")
 
                 st.markdown("### 2. Water Cut and Gas-Oil Ratio")
+                st.caption(text.well_phase_plotted(selected_well))
                 st.plotly_chart(
                     figures.phase(series, tables["regimes"], stops, lo, hi, figures.WELL_STOP_LABEL),
                     width="stretch",
                 )
 
                 st.markdown("### 3. Water Cut Against Cumulative Oil")
+                st.caption(text.well_cut_cumulative_plotted(bool(marked)))
                 st.plotly_chart(
                     well_figures.water_cut_against_cumulative(series, selected_well, marked),
                     width="stretch",
@@ -288,8 +313,9 @@ elif page == "2. Well Diagnostics":
                 shut_in = in_range(well_tables["readings"], lo, hi)
                 shut_in = shut_in[shut_in["well"] == selected_well]
                 if flowing.empty and shut_in.empty:
-                    st.info(f"{selected_well} has no downhole gauge readings in this range.")
+                    st.info(text.no_gauge(selected_well))
                 else:
+                    st.caption(text.WELL_PRESSURE_PLOTTED)
                     hours = well_series(selected_well, role, False).loc[lo:hi, "hours"]
                     st.plotly_chart(
                         well_figures.well_pressure(
@@ -303,6 +329,18 @@ elif page == "2. Well Diagnostics":
                         ),
                         width="stretch",
                     )
+                    periods = well_tables["periods"]
+                    mine = periods[(periods["well"] == selected_well) & periods["start"].between(lo, hi)]
+                    speed = pressure.build_up_speed(mine, well_tables["readings"])
+                    build_up = None
+                    if not speed.empty:
+                        row = speed.iloc[0]
+                        build_up = text.build_up_sentence(
+                            selected_well, int(row["periods"]), row["day_2_change"], row["day_3_change"]
+                        )
+                    failed_from = well_tables["failed_from"].get(selected_well)
+                    failed = text.gauge_failed(failed_from) if failed_from is not None and failed_from <= hi else None
+                    shows(text.WELL_PRESSURE_GENERAL, build_up, failed)
 
         with tab2:
             producers = well_tables["roles"][wells.PRODUCER]
@@ -314,6 +352,7 @@ elif page == "2. Well Diagnostics":
             c1, c2 = st.columns(2)
             with c1:
                 st.markdown("### 1. Oil Rate by Well")
+                st.caption(text.comparison_rate_plotted(is_monthly))
                 st.plotly_chart(
                     well_figures.lines_by_well(
                         {w: s["oil"] for w, s in all_series.items()}, f"Oil rate ({unit})", "%{y:,.0f} Sm³/d"
@@ -322,6 +361,7 @@ elif page == "2. Well Diagnostics":
                 )
             with c2:
                 st.markdown("### 2. Water Cut by Well")
+                st.caption(text.comparison_cut_plotted(is_monthly))
                 field_series = in_window(tables["monthly"] if is_monthly else tables["daily"], start, end, is_monthly)
                 st.plotly_chart(
                     well_figures.lines_by_well(
@@ -332,8 +372,10 @@ elif page == "2. Well Diagnostics":
                     ),
                     width="stretch",
                 )
+            shows(text.COMPARISON_SHOWS)
 
             st.markdown("### 3. Well Rankings")
+            st.caption(text.RANKINGS_PLOTTED)
             uptime = wells.uptime(days, wells.PRODUCER, start, end)
             c1, c2 = st.columns(2)
             with c1:
@@ -350,26 +392,33 @@ elif page == "2. Well Diagnostics":
                 )
 
             st.markdown("### 4. Oil Rate While Flowing, by Year")
+            st.caption(text.RATE_BY_YEAR_PLOTTED)
             st.plotly_chart(
                 well_figures.rate_while_flowing(wells.rate_while_flowing(days, start, end)),
                 width="stretch",
             )
+            shows(text.RATE_BY_YEAR_SHOWS)
 
             st.markdown("### 5. Activity by Well")
+            st.caption(text.ACTIVITY_PLOTTED)
             st.plotly_chart(
                 well_figures.activity(wells.activity(days, start, end), wells.activity_rows(days)), width="stretch"
             )
 
         with tab3:
             readings = in_range(well_tables["readings"], start, end)
+            st.markdown(text.RESERVOIR_INTRO)
 
             st.markdown("### 1. Shut-In Pressure by Well")
             if readings.empty:
-                st.info("No shut-in readings in the selected range.")
+                st.info(text.NO_SHUT_IN)
             else:
+                st.caption(text.SHUT_IN_PLOTTED)
                 st.plotly_chart(well_figures.shut_in_by_well(readings), width="stretch")
+                shows(text.SHUT_IN_SHOWS)
 
             st.markdown("### 2. Build-Up After Shutting In")
+            st.caption(text.BUILD_UP_PLOTTED)
             periods = well_tables["periods"]
             periods = periods[(periods["readings"] >= 5) & periods["start"].between(start, end)]
             labels = {
@@ -379,9 +428,7 @@ elif page == "2. Well Diagnostics":
             preferred = [
                 key for key in labels if key.startswith(("F-14, from 14 Aug 2012", "F-15 D, from 26 Nov 2014"))
             ]
-            chosen = st.multiselect(
-                "Shut-in periods with five or more readings:", list(labels), default=preferred or list(labels)[:2]
-            )
+            chosen = st.multiselect(text.BUILD_UP_CHOICE, list(labels), default=preferred or list(labels)[:2])
             if chosen:
                 curves = {}
                 for key in chosen:
@@ -407,12 +454,14 @@ elif page == "2. Well Diagnostics":
                         "Median change, day 2 to 3 (bar)": st.column_config.NumberColumn(format="%.2f"),
                     },
                 )
+            shows(text.BUILD_UP_SHOWS)
 
             st.markdown("### 3. Same-Day Shut-In Readings")
             pairs = pressure.same_day(readings)
             if pairs.empty:
-                st.info("No two producers were shut in on the same day in the selected range.")
+                st.info(text.NO_SAME_DAY)
             else:
+                st.caption(text.SAME_DAY_PLOTTED)
                 st.plotly_chart(well_figures.same_day(readings), width="stretch")
                 table = (
                     pairs.assign(pair=pairs["well_a"] + " and " + pairs["well_b"])
@@ -445,11 +494,13 @@ elif page == "2. Well Diagnostics":
                         "Last": st.column_config.DateColumn(format="D MMM YYYY"),
                     },
                 )
+                shows(text.SAME_DAY_SHOWS)
 
     else:
         if well_heading():
             series = in_window(well_series(selected_well, role, is_monthly), lo, hi, is_monthly)
             st.markdown("### 1. Injection")
+            st.caption(text.injection_plotted(is_monthly))
             st.plotly_chart(
                 well_figures.injection(series, well_stops(selected_well, role), lo, hi, is_monthly),
                 width="stretch",

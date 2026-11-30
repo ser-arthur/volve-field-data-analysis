@@ -95,7 +95,14 @@ def test_build_up_speed_separates_the_wells(periods, shut_in):
         "F-14": 0.37,
         "F-15 D": 8.99,
     }
-    assert speed.loc["F-11", "periods"] == 3
+    assert speed["day_3_change"].round(2).to_dict() == {
+        "F-1 C": 4.61,
+        "F-11": 2.32,
+        "F-12": 0.28,
+        "F-14": 0.31,
+        "F-15 D": 3.55,
+    }
+    assert speed["periods"].to_dict() == {"F-1 C": 17, "F-11": 3, "F-12": 5, "F-14": 8, "F-15 D": 8}
 
 
 def test_f14_and_f11_on_the_same_shut_in_days(shut_in):
@@ -107,6 +114,8 @@ def test_f14_and_f11_on_the_same_shut_in_days(shut_in):
     later = both[both["date"] >= "2014-01-01"]
     assert early["difference"].round(1).tolist() == [17.8, 19.4]
     assert later["difference"].abs().max() == pytest.approx(7.0, abs=0.05)
+    f11 = shut_in[(shut_in["well"] == "F-11") & shut_in["date"].between("2013-08-01", "2013-08-02")]
+    assert f11["dhp"].round(1).tolist() == [316.0, 317.6]
 
 
 def test_flowing_pressure_uses_full_days_with_a_working_gauge(days):
@@ -115,3 +124,14 @@ def test_flowing_pressure_uses_full_days_with_a_working_gauge(days):
     assert (joined["hours_state"] == "full").all()
     assert (joined["gauge"] == "live").all()
     assert flowing[flowing["well"] == "F-12"]["date"].max() < pd.Timestamp("2010-10-12")
+
+
+def test_f14_shut_in_pressure_before_and_after_2010(shut_in):
+    f14 = shut_in[shut_in["well"] == "F-14"]
+    early = f14[f14["date"] < "2010-01-01"]
+    late = f14[f14["date"] >= "2010-08-01"]
+    assert (len(early), round(early["dhp"].min(), 1), round(early["dhp"].max(), 1)) == (20, 255.6, 270.5)
+    assert (len(late), round(late["dhp"].min(), 1), round(late["dhp"].max(), 1)) == (96, 290.9, 303.1)
+    assert late["date"].min() == pd.Timestamp("2010-08-17")
+    between = f14[(f14["date"] >= "2010-01-01") & (f14["date"] < "2010-08-01")]
+    assert between["date"].tolist() == [pd.Timestamp("2010-04-01")]

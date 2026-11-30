@@ -48,6 +48,7 @@ def test_f12_water_cut_either_side_of_its_december_2014_shut_in(days):
     assert series.loc[pd.Timestamp("2014-11-01"), "water_cut"] == pytest.approx(96.2, abs=0.05)
     assert series.loc[pd.Timestamp("2014-12-01"), "hours"] == 0
     assert series.loc[pd.Timestamp("2015-01-01"), "water_cut"] == pytest.approx(31.1, abs=0.05)
+    assert series.loc[pd.Timestamp("2015-12-01"), "water_cut"] == pytest.approx(77.5, abs=0.05)
 
 
 def test_injector_series_is_injected_water_per_day(days):
@@ -124,3 +125,16 @@ def test_activity_covers_every_day_of_every_life(days):
     f5 = found[found["well"] == "F-5"]
     assert (f5["state"].str.startswith("producing")).sum() == 129
     assert set(found["state"]) == set(wells.ACTIVITY)
+
+
+def test_producers_start_dates(days):
+    lives = wells.lives(days)
+    starts = {r.well: f"{r.start:%B %Y}" for r in lives[lives["role"] == "producer"].itertuples()}
+    assert starts == {
+        "F-12": "February 2008",
+        "F-14": "July 2008",
+        "F-11": "July 2013",
+        "F-15 D": "January 2014",
+        "F-1 C": "April 2014",
+        "F-5": "April 2016",
+    }

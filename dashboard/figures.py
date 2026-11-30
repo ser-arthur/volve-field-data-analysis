@@ -343,9 +343,7 @@ def phase(
         )
         shaded += 1
     if shaded:
-        _swatch(
-            fig, "Gas booked to every well with one field-wide ratio", style.REGIME_FILL.replace("0.10", "0.6"), row=2
-        )
+        _swatch(fig, "Same GOR on every producer", style.REGIME_FILL.replace("0.10", "0.6"), row=2)
     _stop_bands(fig, stops, start, end, subplots=True, label=stop_label)
     fig.update_yaxes(
         title_text="Water cut (%)", range=[0, 100 * (1 + HEADROOM)], tickvals=[0, 20, 40, 60, 80, 100], row=1, col=1

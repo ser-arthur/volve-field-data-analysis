@@ -1,8 +1,12 @@
 from datetime import date
 from pathlib import Path
 
+import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
+
+from dashboard import text
+from volve import events
 
 ROOT = Path(__file__).resolve().parents[1]
 CUM_OIL = "Cumulative oil (million\u00a0Sm³)"
@@ -38,7 +42,7 @@ def test_field_overview_cards_for_the_full_record(app):
 def test_field_overview_draws_five_sections_of_charts(app):
     headings = [m.value for m in app.markdown if m.value.startswith("### ")]
     assert headings == [
-        "### Field-Wide Production Metrics",
+        "### Field Summary",
         "### 1. Production",
         "### 2. Voidage Replacement",
         "### 3. Water Cut and Gas-Oil Ratio",
@@ -49,7 +53,7 @@ def test_field_overview_draws_five_sections_of_charts(app):
 
 
 def test_daily_view_runs_and_keeps_the_cards(app):
-    app.sidebar.radio[1].set_value("Daily (Granular)").run()
+    app.sidebar.radio[1].set_value(text.DAILY).run()
     assert not app.exception
     assert metrics(app)["Oil rate (Sm³/d)"] == "805"
 
@@ -109,7 +113,7 @@ def test_well_lists_follow_each_wells_role(app):
     assert page.selectbox[0].options == ["F-4", "F-5"]
 
 
-@pytest.mark.parametrize("resolution", ["Monthly (Smoothed)", "Daily (Granular)"])
+@pytest.mark.parametrize("resolution", [text.MONTHLY, text.DAILY])
 def test_every_well_draws_in_both_views(app, resolution):
     page = _well_page(app)
     page.sidebar.radio[1].set_value(resolution).run()
@@ -144,3 +148,32 @@ def test_the_old_well_page_claims_are_gone(app):
     text = " ".join(m.value for m in page.markdown)
     for phrase in ["Leucuta", "Forensic", "Influence", "Connectivity", "Productivity Index", "Performance Matrix"]:
         assert phrase not in text
+
+
+def test_sidebar_credits_the_data(app):
+    assert [c.value for c in app.sidebar.caption] == [text.CREDIT]
+
+
+def test_every_card_carries_a_definition(app):
+    assert [m.help for m in app.metric] == list(text.FIELD_CARD_HELP.values())
+    page = _well_page(app)
+    assert [m.help for m in page.metric] == [text.WELL_CARD_HELP[m.label.split(" (")[0]] for m in page.metric]
+
+
+def test_each_field_section_says_what_is_plotted_and_what_it_shows(app):
+    shows = [m.value for m in app.markdown if m.value.startswith(text.SHOWS)]
+    assert len(shows) == 5
+    captions = [c.value for c in app.caption]
+    for plotted in [text.field_production_plotted(True), text.voidage_plotted(True), text.phase_plotted(True)]:
+        assert plotted in captions
+    assert text.PHASE_MAY_2008 in [m.value for m in app.markdown]
+
+
+def test_f12_page_carries_its_events_and_its_gauge_record(app):
+    page = _well_page(app)
+    _choose(page, "Producers", "F-12")
+    body = [m.value for m in page.markdown]
+    for event in events.EVENTS:
+        assert f"**{event.when}.** {event.note}" in body
+    assert any("rose by a median of 0.34 bar over 5 shut-in periods" in m for m in body)
+    assert text.gauge_failed(pd.Timestamp("2010-10-12")) in body
