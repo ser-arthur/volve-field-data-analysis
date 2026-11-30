@@ -311,27 +311,29 @@ elif page == "2. Well Diagnostics":
             }
             all_series = {w: s for w, s in all_series.items() if len(s)}
 
-            st.markdown("### 1. Oil Rate by Well")
-            st.plotly_chart(
-                well_figures.lines_by_well(
-                    {w: s["oil"] for w, s in all_series.items()}, f"Oil rate ({unit})", "%{y:,.0f} Sm³/d"
-                ),
-                width="stretch",
-            )
+            c1, c2 = st.columns(2)
+            with c1:
+                st.markdown("### 1. Oil Rate by Well")
+                st.plotly_chart(
+                    well_figures.lines_by_well(
+                        {w: s["oil"] for w, s in all_series.items()}, f"Oil rate ({unit})", "%{y:,.0f} Sm³/d"
+                    ),
+                    width="stretch",
+                )
+            with c2:
+                st.markdown("### 2. Water Cut by Well")
+                field_series = in_window(tables["monthly"] if is_monthly else tables["daily"], start, end, is_monthly)
+                st.plotly_chart(
+                    well_figures.lines_by_well(
+                        {w: s["water_cut"] for w, s in all_series.items()},
+                        "Water cut (%)",
+                        "%{y:.1f}%",
+                        reference=field_series["water_cut"],
+                    ),
+                    width="stretch",
+                )
 
-            st.markdown("### 2. Water Cut by Well")
-            field_series = in_window(tables["monthly"] if is_monthly else tables["daily"], start, end, is_monthly)
-            st.plotly_chart(
-                well_figures.lines_by_well(
-                    {w: s["water_cut"] for w, s in all_series.items()},
-                    "Water cut (%)",
-                    "%{y:.1f}%",
-                    reference=field_series["water_cut"],
-                ),
-                width="stretch",
-            )
-
-            st.markdown("### 3. Oil Produced and Uptime")
+            st.markdown("### 3. Well Rankings")
             uptime = wells.uptime(days, wells.PRODUCER, start, end)
             c1, c2 = st.columns(2)
             with c1:

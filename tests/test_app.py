@@ -92,7 +92,7 @@ def test_well_page_opens_on_f14_over_its_life(app):
         "### 4. Downhole Pressure",
         "### 1. Oil Rate by Well",
         "### 2. Water Cut by Well",
-        "### 3. Oil Produced and Uptime",
+        "### 3. Well Rankings",
         "### 4. Oil Rate While Flowing, by Year",
         "### 5. Activity by Well",
         "### 1. Shut-In Pressure by Well",

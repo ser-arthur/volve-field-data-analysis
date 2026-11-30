@@ -77,7 +77,7 @@ def test_every_field_stop_in_range_is_shaded(monthly_series, stops):
 
 def test_each_well_keeps_its_colour(days):
     fig = figures.rate_against_cumulative(field.well_rate_vs_cumulative(days))
-    assert {t.name: t.line.color for t in fig.data} == style.WELLS
+    assert {t.name: t.line.color for t in fig.data} == {w: style.WELLS[w] for w in style.PRODUCERS}
 
 
 def _all_figures(days, monthly):
