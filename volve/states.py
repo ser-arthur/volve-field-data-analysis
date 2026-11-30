@@ -40,7 +40,7 @@ ROLES = {"production": "producer", "injection": "injector"}
 
 def is_spring_clock_change(dates: pd.Series) -> pd.Series:
     """The last Sunday of March, when the clocks go forward and the day has 23 hours."""
-    return (dates.dt.month == 3) & (dates.dt.dayofweek == 6) & (dates.dt.day >= 25)
+    return (dates.dt.month == 3) & (dates.dt.day_of_week == 6) & (dates.dt.day >= 25)
 
 
 def expand_calendar(daily: pd.DataFrame) -> pd.DataFrame:

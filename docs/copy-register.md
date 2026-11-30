@@ -56,4 +56,6 @@ P1 is the Field Overview page, P2 the Well Diagnostics page. Tests are in `tests
 | P2-14 | F-11 17.8 and 19.4 bar above F-14 on 1 and 2 August 2013; within 7 bar on the four shared days in 2014 and 2015 | Same-day pairs | pressure: `test_f14_and_f11_on_the_same_shut_in_days` |
 | P2-15 | Comparisons with F-1 C or F-15 D "mostly reflect how far their slow build-ups had got" | Interpretation, marked | none |
 
+The README's findings quote P1-7, P1-10, P1-11, P1-14, P1-19, P2-2 and P2-5, and `tests/test_text.py` holds the README to the same standard as the page.
+
 Every value above was also recomputed from the raw spreadsheet by a separate route, outside the `volve` package, before it went into the text.

@@ -1,2 +1,4 @@
+# Tests and lint, on top of the dashboard's dependencies.
 -r requirements.txt
-pytest>=8.0
+pytest==9.2.0
+ruff==0.17.6

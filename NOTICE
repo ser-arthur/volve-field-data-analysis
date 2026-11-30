@@ -1,0 +1,11 @@
+Volve Field Analytics
+Copyright 2025-2026 Kobby S. Arthur
+
+This repository includes production data from the Volve field, made available
+by Equinor and the Volve licence partners under the Equinor Open Data Licence:
+https://www.equinor.com/content/dam/statoil/documents/what-we-do/Equinor-HRS-Terms-and-conditions-for-licence-to-data-Volve.pdf
+The data file, oilwell_production_data.xlsx, is not covered by the Apache
+License; it remains under Equinor's licence.
+
+The fonts in static/fonts are licensed under the SIL Open Font License 1.1.
+Their licence texts are in static/fonts/licenses.

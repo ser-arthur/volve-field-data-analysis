@@ -70,7 +70,7 @@ def test_copy_standard(sentence):
 
 def test_no_em_dash_in_code_tests_or_docs():
     files = [ROOT / "app.py", *ROOT.glob("dashboard/*.py"), *ROOT.glob("volve/*.py"), *ROOT.glob("tests/*.py")]
-    files += [*ROOT.glob("docs/*.md")]
+    files += [*ROOT.glob("*.md"), *ROOT.glob("docs/*.md")]
     assert len(files) > 20
     assert all("\u2014" not in f.read_text(encoding="utf-8") for f in files)
 
@@ -104,3 +104,15 @@ def test_daily_view_notes_appear_only_in_the_daily_view():
     assert "stops at 4" not in text.voidage_plotted(monthly=True)
     assert "blank on days" in text.phase_plotted(monthly=False)
     assert "blank on days" not in text.phase_plotted(monthly=True)
+
+
+def readme_paragraphs():
+    """The README's prose, without code blocks."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    prose = re.sub(r"```.*?```", "", readme, flags=re.DOTALL)
+    return [p.strip() for p in prose.split("\n\n") if p.strip()]
+
+
+@pytest.mark.parametrize("paragraph", readme_paragraphs(), ids=lambda p: p[:30])
+def test_readme_follows_the_copy_standard(paragraph):
+    test_copy_standard(paragraph)

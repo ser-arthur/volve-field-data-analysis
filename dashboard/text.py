@@ -26,7 +26,8 @@ MONTHLY = "Monthly averages"
 DAILY = "Daily values"
 CREDIT = (
     "Data: Volve production data, Equinor and the Volve licence partners, used under the "
-    "[Equinor Open Data Licence](https://www.equinor.com/energy/volve-data-sharing).  \n"
+    "[Equinor Open Data Licence](https://www.equinor.com/content/dam/statoil/documents/what-we-do/"
+    "Equinor-HRS-Terms-and-conditions-for-licence-to-data-Volve.pdf).  \n"
     "Code: [github.com/ser-arthur/volve-field-data-analysis](https://github.com/ser-arthur/volve-field-data-analysis)"
 )
 
