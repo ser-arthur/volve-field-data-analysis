@@ -1,0 +1,4 @@
+# The notebook, on top of the dashboard's dependencies.
+-r requirements.txt
+jupyterlab==4.6.6
+kaleido==1.5.2

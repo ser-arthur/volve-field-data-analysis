@@ -58,4 +58,6 @@ P1 is the Field Overview page, P2 the Well Diagnostics page. Tests are in `tests
 
 The README's findings quote P1-7, P1-10, P1-11, P1-14, P1-19, P2-2 and P2-5, and `tests/test_text.py` holds the README to the same standard as the page.
 
+The notebook, `volve-walkthrough.ipynb`, quotes P1-14 and P2-2 and prints its other figures from the package. `tests/test_notebook.py` reruns its code against the package, checks that its saved output is current, and holds its text to the same standard.
+
 Every value above was also recomputed from the raw spreadsheet by a separate route, outside the `volve` package, before it went into the text.

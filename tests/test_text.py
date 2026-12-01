@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+from copy_standard import check as check_copy_standard
 
 from dashboard import text
 from volve import events
@@ -46,8 +47,6 @@ def computed_text():
 
 
 ALL_TEXT = text.all_fixed_text() + computed_text()
-EMOJI = re.compile("[\U0001f000-\U0001faff☀-➿️]")
-US_SPELLINGS = re.compile(r"\b(colou?r|center|analyz\w*|behavior\w*|stabiliz\w*|meters?|liters?)\b", re.IGNORECASE)
 
 
 def test_the_page_uses_every_piece_of_text_and_no_other():
@@ -60,17 +59,12 @@ def test_the_page_uses_every_piece_of_text_and_no_other():
 
 @pytest.mark.parametrize("sentence", ALL_TEXT, ids=lambda s: s[:30])
 def test_copy_standard(sentence):
-    assert "\u2014" not in sentence
-    assert not EMOJI.search(sentence)
-    assert "rather than" not in sentence.lower()
-    assert not re.search(r"\bnot\b[^.;:]*\bbut\b", sentence)
-    spelled = US_SPELLINGS.findall(sentence)
-    assert all(word.lower() == "colour" for word in spelled), spelled
+    check_copy_standard(sentence)
 
 
 def test_no_em_dash_in_code_tests_or_docs():
     files = [ROOT / "app.py", *ROOT.glob("dashboard/*.py"), *ROOT.glob("volve/*.py"), *ROOT.glob("tests/*.py")]
-    files += [*ROOT.glob("*.md"), *ROOT.glob("docs/*.md")]
+    files += [*ROOT.glob("*.md"), *ROOT.glob("docs/*.md"), *ROOT.glob("*.ipynb")]
     assert len(files) > 20
     assert all("\u2014" not in f.read_text(encoding="utf-8") for f in files)
 
@@ -115,4 +109,4 @@ def readme_paragraphs():
 
 @pytest.mark.parametrize("paragraph", readme_paragraphs(), ids=lambda p: p[:30])
 def test_readme_follows_the_copy_standard(paragraph):
-    test_copy_standard(paragraph)
+    check_copy_standard(paragraph)

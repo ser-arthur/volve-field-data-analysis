@@ -54,6 +54,17 @@ pytest
 ruff check . && ruff format --check .
 ```
 
+## Notebook
+
+[`volve-walkthrough.ipynb`](volve-walkthrough.ipynb) works through the data with the same package: the day and gauge classes, production and voidage, the shut-in pressure record, the shared gas-oil ratio, oil rate against water cut, and the readings that can't be trusted. It is saved with its outputs, so it reads on GitHub without being run. To run it:
+
+```bash
+pip install -r requirements-notebook.txt
+jupyter lab volve-walkthrough.ipynb
+```
+
+Its charts are drawn as images by Kaleido, which uses Chrome. If Kaleido can't find Chrome, `plotly_get_chrome` installs a copy for it.
+
 ## Data
 
 The data is the production data file from [Equinor's Volve data release](https://www.equinor.com/energy/volve-data-sharing). `oilwell_production_data.xlsx` is a prepared copy of that file: it adds gas-oil and water-oil ratio columns to the daily sheet, and a sheet for each well. The dashboard reads the daily sheet and computes its own ratios from the volumes; the tests check the daily volumes against the monthly sheet.
