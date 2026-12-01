@@ -32,9 +32,9 @@ st.markdown(
     }
     div[data-testid="stMetric"] [data-testid="stMetricValue"] {
         color: #FAFAFA !important;
-        font-family: "Martian Mono", monospace;
+        font-family: "Space Grotesk", sans-serif;
         font-variant-numeric: tabular-nums;
-        font-weight: 500;
+        font-weight: 600;
         letter-spacing: -0.02em;
         font-size: clamp(1.5rem, 2.3vw, 2.25rem);
     }
