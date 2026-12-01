@@ -20,6 +20,11 @@ def test_notebook_text_follows_the_copy_standard(paragraph):
     check_copy_standard(paragraph)
 
 
+def test_notebook_code_fits_the_width_github_shows():
+    lines = [line for c in CODE for line in "".join(c["source"]).splitlines()]
+    assert max(len(line) for line in lines) <= 100
+
+
 def test_notebook_was_saved_run_from_the_top_without_errors():
     assert [c["execution_count"] for c in CODE] == list(range(1, len(CODE) + 1))
     outputs = [o for c in CODE for o in c["outputs"]]
@@ -37,4 +42,5 @@ def test_notebook_runs_on_the_package_and_its_saved_output_is_current(monkeypatc
     saved = "".join("".join(o["text"]) for c in CODE for o in c["outputs"] if o["output_type"] == "stream")
     assert capsys.readouterr().out == saved
     assert "7 wells, on stream from 12 February 2008 to 17 September 2016" in saved
-    assert "Failed from 12 October 2010" in saved
+    assert "Failed on 12 October 2010" in saved
+    assert "Rows from then to the end of the record: 2,095, of which failed readings: 2,095" in saved
