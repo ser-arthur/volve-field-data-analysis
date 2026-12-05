@@ -1,10 +1,8 @@
 """Every piece of text the dashboard shows.
 
-The copy follows the standard in docs/copy-register.md: say what is plotted before
-what it means, give the numbers, mark interpretation as interpretation, and keep
-fixed text true whatever the selection. Fixed text that quotes a number names the
-period it describes; each number is checked by a test listed in the register.
-Sentences that depend on the selection are built by the functions below.
+Fixed text that quotes a number names the period it describes. Sentences that
+depend on the selection are built by the functions below. docs/evidence-register.md
+lists each figure the text quotes with the test that checks it.
 """
 
 from __future__ import annotations
@@ -346,7 +344,7 @@ def injection_plotted(monthly: bool) -> str:
 
 
 def all_fixed_text() -> list[str]:
-    """Every fixed string, for the copy-standard test."""
+    """Every fixed string, for the tests."""
     return [value for name, value in globals().items() if name.isupper() and isinstance(value, str)] + [
         *FIELD_CARD_HELP.values(),
         *WELL_CARD_HELP.values(),

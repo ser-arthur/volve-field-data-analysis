@@ -1,21 +1,8 @@
-# Copy register
+# Evidence register
 
-All text on the dashboard lives in `dashboard/text.py`. This file sets the standard that text follows and lists every factual sentence with the evidence and the test that holds it.
+Every factual sentence on the dashboard, with the evidence for it and the test that checks it. The page text is in `dashboard/text.py`. P1 is the Field Overview page and P2 the Well Diagnostics page; tests are in `tests/`, named by file. Rows marked "Interpretation" read the data, are worded as readings ("consistent with", "points to", "usually means") and have no test.
 
-## Standard
-
-1. Say what is plotted before what it means. Each section has a grey caption above the chart saying what is plotted, and a "What it shows" paragraph below it with the findings.
-2. Give the number, with its unit and the period it describes.
-3. Mark interpretation as interpretation: "consistent with", "points to", "usually means". A sentence that reads the data without that marking has to be a measurement.
-4. Fixed text stays true whatever the date range and resolution. Fixed text that quotes a number names the period it describes. Sentences that depend on the selection are built by the functions in `dashboard/text.py`.
-5. Plain technical British English. No em dashes, no emoji, and no contrastive framing ("rather than", "not X but Y"): say what is. `tests/test_text.py` checks every fixed and computed string for these.
-6. Every number in the text is checked by a test listed below. A number that can't be tested doesn't go in.
-
-The page shows the file as reported. Where a value is known to be wrong (F-12's water on 24 and 25 May 2008), the page says so next to the chart and leaves the value in.
-
-## Register
-
-P1 is the Field Overview page, P2 the Well Diagnostics page. Tests are in `tests/`, named by file.
+Values are shown as reported. Where one is known to be wrong (F-12's water on 24 and 25 May 2008), the page says so next to the chart and leaves the value in.
 
 | ID | Sentence (short) | Evidence | Test |
 |---|---|---|---|
@@ -38,8 +25,8 @@ P1 is the Field Overview page, P2 the Well Diagnostics page. Tests are in `tests
 | P1-17 | 0.19 million Sm³ produced before injection; 0.65 without it | 2008 oil before 23 April | field: `test_2008_efficiency_without_oil_before_injection` |
 | P1-18 | Months with under 120 hours on stream left out | `field.MIN_HOURS_FOR_RATE` | field: `test_well_rate_against_cumulative_uses_hours_on_stream` |
 | P1-19 | Rate follows oil fraction: F-12 0.99 (January 2009 to November 2014), F-14 0.95 | Monthly rate while flowing, months with 120 hours or more | field: `test_oil_rate_follows_oil_fraction` |
-| P1-20 | "Points to water cut setting the oil rate" | Interpretation, marked | none |
-| P1-21 | "Consistent with the reservoir producing above its bubble point" | Interpretation, marked; the file has no bubble point | none |
+| P1-20 | "Points to water cut setting the oil rate" | Interpretation | none |
+| P1-21 | "Consistent with the reservoir producing above its bubble point" | Interpretation; the file has no bubble point | none |
 | P2-1 | F-5 injected until April 2016, then produced | Lives | wells: `test_each_life_runs_from_first_to_last_day_with_volume_in_the_role` |
 | P2-2 | F-12, 24–25 May 2008: 8,020 Sm³ a day against under 30 on the three days either side, choke and wellhead pressure unchanged | Days around the event | events: `test_f12_may_2008_water_is_ruled_out_by_its_instruments` |
 | P2-3 | F-12 shut in 30 November to 31 December 2014; water cut 96.2%, 31.1%, then 77.5% by December 2015 | F-12 daily and monthly water cut | events: `test_f12_shut_in_and_change_in_december_2014`; wells: `test_f12_water_cut_either_side_of_its_december_2014_shut_in` |
@@ -52,12 +39,8 @@ P1 is the Field Overview page, P2 the Well Diagnostics page. Tests are in `tests
 | P2-10 | F-11 read 316 and 318 bar on 1 and 2 August 2013 | Shut-in readings | pressure: `test_f14_and_f11_on_the_same_shut_in_days` |
 | P2-11 | Median rise 0.34 and 0.37 bar on the second day for F-12 and F-14; F-11 6.3 then 2.3 | Build-up speed by well | pressure: `test_build_up_speed_separates_the_wells` |
 | P2-12 | F-15 D from 243 to 306 bar over 36 days from November 2014 | Build-up period | pressure: `test_f15d_still_building_after_36_days_from_november_2014` |
-| P2-13 | "Fast build-up usually means fluid reaches the well easily" | Interpretation, marked | none |
+| P2-13 | "Fast build-up usually means fluid reaches the well easily" | Interpretation | none |
 | P2-14 | F-11 17.8 and 19.4 bar above F-14 on 1 and 2 August 2013; within 7 bar on the four shared days in 2014 and 2015 | Same-day pairs | pressure: `test_f14_and_f11_on_the_same_shut_in_days` |
-| P2-15 | Comparisons with F-1 C or F-15 D "mostly reflect how far their slow build-ups had got" | Interpretation, marked | none |
+| P2-15 | Comparisons with F-1 C or F-15 D "mostly reflect how far their slow build-ups had got" | Interpretation | none |
 
-The README's findings quote P1-7, P1-10, P1-11, P1-14, P1-19, P2-2 and P2-5, and `tests/test_text.py` holds the README to the same standard as the page.
-
-The notebook, `volve-walkthrough.ipynb`, quotes P1-14 and P2-2 and prints its other figures from the package. `tests/test_notebook.py` reruns its code against the package, checks that its saved output is current, and holds its text to the same standard.
-
-Every value above was also recomputed from the raw spreadsheet by a separate route, outside the `volve` package, before it went into the text.
+The README's findings quote P1-7, P1-10, P1-11, P1-14, P1-19, P2-2 and P2-5. The notebook, `volve-walkthrough.ipynb`, quotes P1-14 and P2-2 and prints its other figures from the package; `tests/test_notebook.py` reruns its code against the package and checks that its saved output is current.

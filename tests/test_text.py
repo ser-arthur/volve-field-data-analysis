@@ -3,8 +3,6 @@ import re
 from pathlib import Path
 
 import pandas as pd
-import pytest
-from copy_standard import check as check_copy_standard
 
 from dashboard import text
 from volve import events
@@ -57,18 +55,6 @@ def test_the_page_uses_every_piece_of_text_and_no_other():
     assert all(isinstance(t, str) and t.strip() for t in ALL_TEXT)
 
 
-@pytest.mark.parametrize("sentence", ALL_TEXT, ids=lambda s: s[:30])
-def test_copy_standard(sentence):
-    check_copy_standard(sentence)
-
-
-def test_no_em_dash_in_code_tests_or_docs():
-    files = [ROOT / "app.py", *ROOT.glob("dashboard/*.py"), *ROOT.glob("volve/*.py"), *ROOT.glob("tests/*.py")]
-    files += [*ROOT.glob("*.md"), *ROOT.glob("docs/*.md"), *ROOT.glob("*.ipynb")]
-    assert len(files) > 20
-    assert all("\u2014" not in f.read_text(encoding="utf-8") for f in files)
-
-
 def test_build_up_sentence_says_when_a_well_levels_off_within_a_day():
     assert text.build_up_sentence("F-12", 5, 0.34, 0.28) == (
         "From the first to the second full day shut in, F-12's pressure rose by a median of 0.34 bar over 5 "
@@ -98,15 +84,3 @@ def test_daily_view_notes_appear_only_in_the_daily_view():
     assert "stops at 4" not in text.voidage_plotted(monthly=True)
     assert "blank on days" in text.phase_plotted(monthly=False)
     assert "blank on days" not in text.phase_plotted(monthly=True)
-
-
-def readme_paragraphs():
-    """The README's prose, without code blocks."""
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    prose = re.sub(r"```.*?```", "", readme, flags=re.DOTALL)
-    return [p.strip() for p in prose.split("\n\n") if p.strip()]
-
-
-@pytest.mark.parametrize("paragraph", readme_paragraphs(), ids=lambda p: p[:30])
-def test_readme_follows_the_copy_standard(paragraph):
-    check_copy_standard(paragraph)

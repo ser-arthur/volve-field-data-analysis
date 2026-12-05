@@ -160,7 +160,7 @@ def test_daily_ratios_are_blank_on_days_with_a_negative_volume(days):
     assert (series["gor"].dropna() > 0).all()
 
 
-# Figures quoted in the page text (docs/copy-register.md).
+# Figures quoted in the page text (docs/evidence-register.md).
 
 
 def test_record_span(days):

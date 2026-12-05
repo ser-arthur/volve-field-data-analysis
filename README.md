@@ -31,7 +31,7 @@ The analysis and the display are kept apart.
 - `volve/` is the analysis package. It loads every row of the file, including the days a well was shut in, and classes each well-day by its hours on stream and what flowed, and each gauge-day as live, failed, frozen, dropout, partial outage, commissioning, missing or not fitted. Rates, field and well series, voidage and pressure are all computed from those classes.
 - `dashboard/` holds the charts, the colours and all the page text.
 - `app.py` is the Streamlit page. It displays what the package returns.
-- `tests/` checks the package, the charts and the running app. Every figure quoted on the page has a test, and [`docs/copy-register.md`](docs/copy-register.md) lists each sentence with its evidence and its test.
+- `tests/` checks the package, the charts and the running app. Every figure quoted on the page has a test, and [`docs/evidence-register.md`](docs/evidence-register.md) lists each sentence with its evidence and its test.
 
 ## Run it locally
 

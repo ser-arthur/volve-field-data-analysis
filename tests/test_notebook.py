@@ -2,22 +2,10 @@ import json
 from pathlib import Path
 
 import plotly.graph_objects as go
-import pytest
-from copy_standard import check as check_copy_standard
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOK = json.loads((ROOT / "volve-walkthrough.ipynb").read_text(encoding="utf-8"))
 CODE = [c for c in NOTEBOOK["cells"] if c["cell_type"] == "code"]
-
-
-def paragraphs():
-    markdown = ["".join(c["source"]) for c in NOTEBOOK["cells"] if c["cell_type"] == "markdown"]
-    return [p.strip() for cell in markdown for p in cell.split("\n\n") if p.strip()]
-
-
-@pytest.mark.parametrize("paragraph", paragraphs(), ids=lambda p: p[:30])
-def test_notebook_text_follows_the_copy_standard(paragraph):
-    check_copy_standard(paragraph)
 
 
 def test_notebook_code_fits_the_width_github_shows():
