@@ -753,19 +753,27 @@ td small {
   color: var(--quiet);
 }
 
+@media (max-width: 1400px) {
+  main {
+    padding-inline: 40px;
+  }
+  .card {
+    padding-inline: 14px;
+  }
+  .card dd {
+    font-size: 1.65rem;
+  }
+}
 @media (max-width: 1240px) {
   .summary {
     grid-template-columns: 1fr;
     gap: 20px;
   }
-  main {
-    padding-inline: 40px;
-  }
 }
 
 /* ---------------------------------------------------------------- phones and small tablets */
 
-@media (max-width: 860px) {
+@media (max-width: 960px) {
   body {
     display: flex;
     flex-direction: column;
