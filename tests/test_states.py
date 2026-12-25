@@ -184,12 +184,36 @@ def test_only_f12_and_f14_have_gauges_that_fail_for_good(days):
     assert first.to_dict() == {"F-12": pd.Timestamp("2010-10-12"), "F-14": pd.Timestamp("2016-08-02")}
 
 
-def test_partial_outage_fingerprint_finds_31_days_in_service(days):
+def test_partial_outage_rules_find_39_days_in_service(days):
     found = days[days["gauge"] == "partial_outage"]
-    assert len(found) == 31
-    assert found["well"].value_counts().to_dict() == {"F-14": 24, "F-12": 3, "F-11": 2, "F-1 C": 2}
+    assert len(found) == 39
+    assert found["well"].value_counts().to_dict() == {"F-14": 27, "F-12": 7, "F-11": 3, "F-1 C": 2}
     keys = {(r.well, str(r.date.date())) for r in found.itertuples()}
     assert {("F-12", "2010-10-11"), ("F-14", "2012-09-02"), ("F-12", "2009-03-29")} <= keys
+
+
+def test_a_producing_day_with_a_cold_gauge_is_a_partial_outage(days):
+    gauge = days.set_index(["well", "date"])["gauge"]
+    cold = [
+        ("F-11", "2013-07-25"),
+        ("F-12", "2008-05-20"),
+        ("F-12", "2008-05-21"),
+        ("F-12", "2008-06-29"),
+        ("F-12", "2008-06-30"),
+        ("F-14", "2013-09-27"),
+        ("F-14", "2014-06-27"),
+        ("F-14", "2015-09-22"),
+    ]
+    assert {gauge[(well, pd.Timestamp(date))] for well, date in cold} == {"partial_outage"}
+    f14 = days[(days["well"] == "F-14") & days["date"].between("2014-06-27", "2014-06-28")]
+    assert f14["dhp"].round(0).tolist() == [147, 261]
+    assert f14["dht"].round(0).tolist() == [55, 100]
+
+
+def test_live_gauges_stay_within_4_percent_of_their_usual_temperature_while_producing(days):
+    live = days[(days["gauge"] == "live") & (days["flow"] == "production") & (days["hours"] > 0)]
+    share = live["dht"] / live.groupby("well")["dht"].transform("median")
+    assert share.min() > 0.96
 
 
 def test_a_gauge_coming_back_part_way_through_a_day_is_a_partial_outage(days):
