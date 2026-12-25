@@ -57,7 +57,8 @@ def water_cut_against_cumulative(series: pd.DataFrame, well: str, events: list[v
     marked_x, marked_y, marked_text = [], [], []
     for event in events:
         if event.kind == volve_events.SUSPECT_VOLUME:
-            hit = points[(points.index <= event.end) & (points.index >= event.start.to_period("M").start_time)]
+            first = event.start if event.start in points.index else event.start.to_period("M").start_time
+            hit = points[(points.index <= event.end) & (points.index >= first)]
         else:
             hit = points[points.index > event.end].head(1)
         for date, row in hit.iterrows():

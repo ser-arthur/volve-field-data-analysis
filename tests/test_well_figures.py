@@ -108,6 +108,13 @@ def test_f12_production_marks_both_events(days):
     assert [round(y, 1) for y in ring.y] == [11.5, 31.1]
 
 
+def test_f12_suspect_water_is_marked_only_on_its_own_days_in_the_daily_view(days):
+    series = wells.well_series(days, "F-12", wells.PRODUCER, False)
+    curve = well_figures.water_cut_against_cumulative(series, "F-12", events.for_well("F-12", START, END)[:1])
+    ring = next(t for t in curve.data if t.name == "Event on this well")
+    assert [label[:11] for label in ring.customdata] == ["24 May 2008", "25 May 2008"]
+
+
 def test_f12_pressure_shows_the_failed_gauge(days, readings):
     flowing = pressure.flowing(days)
     flowing = flowing[flowing["well"] == "F-12"]
