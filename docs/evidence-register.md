@@ -45,4 +45,4 @@ Values are shown as reported. Where one is known to be wrong (F-12's water on 24
 | P2-14 | F-11 17.8 and 19.4 bar above F-14 on 1 and 2 August 2013; within 7 bar on the four shared days in 2014 and 2015 | Same-day pairs | pressure: `test_f14_and_f11_on_the_same_shut_in_days` |
 | P2-15 | Comparisons with F-1 C or F-15 D "mostly reflect how far their slow build-ups had got" | Interpretation | none |
 
-The README's findings quote P1-7, P1-10, P1-11, P1-14, P1-19, P2-2 and P2-5. The notebook, `volve-walkthrough.ipynb`, draws every chart on the dashboard and quotes figures from this table and some of its own. `tests/test_notebook.py` checks those of its own, reruns the notebook's code and checks that its saved output is current.
+The README quotes P1-3 to P1-7, P1-10, P1-11, P1-13, P1-14, P1-16, P1-19, P2-1 to P2-3, P2-5 to P2-7, P2-11 and P2-12, and `tests/test_readme.py` checks its other figures. The notebook, `volve-walkthrough.ipynb`, draws every chart on the dashboard and quotes figures from this table and some of its own. `tests/test_notebook.py` checks those of its own, reruns the notebook's code and checks that its saved output is current.
