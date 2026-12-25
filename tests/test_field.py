@@ -121,6 +121,15 @@ def test_well_rate_against_cumulative_uses_hours_on_stream(days):
     assert curve.groupby("well")["cum_oil"].apply(lambda s: s.is_monotonic_increasing).all()
 
 
+def test_oil_booked_against_zero_hours_is_left_out_of_the_rate_and_kept_in_the_total(days):
+    curve = field.well_rate_vs_cumulative(days)
+    f11 = curve[(curve["well"] == "F-11") & (curve["month"] == pd.Period("2015-01"))].iloc[0]
+    assert f11["oil_rate"] == pytest.approx(966.8, abs=0.1)
+    assert f11["oil"] == pytest.approx(29_561.8, abs=0.1)
+    booked = days[(days["well"] == "F-11") & (days["date"] <= "2015-01-31")]["oil"].sum()
+    assert f11["cum_oil"] == pytest.approx(booked)
+
+
 def test_headline_for_the_full_record_describes_august_2016(days):
     h = field.headline(days, pd.Timestamp("2008-02-12"), pd.Timestamp("2016-09-17"))
     assert h.period == pd.Period("2016-08")
@@ -242,4 +251,4 @@ def test_oil_rate_follows_oil_fraction(days):
         cut = wells.well_series(days, well, "producer", monthly=True)["water_cut"]
         oil_fraction = 1 - cut.loc[months["month"].dt.start_time].to_numpy() / 100
         found[well] = round(float(np.corrcoef(months["oil_rate"], oil_fraction)[0, 1]), 3)
-    assert found == {"F-12": 0.987, "F-14": 0.953, "F-11": 0.868}
+    assert found == {"F-12": 0.987, "F-14": 0.953, "F-11": 0.862}
