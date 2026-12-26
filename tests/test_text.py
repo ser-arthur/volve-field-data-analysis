@@ -1,84 +1,15 @@
-import math
 import re
 from pathlib import Path
 
-import pandas as pd
+from dashboard import export, text
 
-from dashboard import text
-from volve import events
-
-ROOT = Path(__file__).resolve().parents[1]
-START, END = pd.Timestamp("2008-02-12"), pd.Timestamp("2016-09-17")
+SITE = Path(__file__).resolve().parents[1] / "site" / "src"
 
 
-def computed_text():
-    """Every sentence a text function can build, over the cases the page can reach."""
-    found = [
-        text.summary_caption("F-12, F-11, F-5", "F-4", True),
-        text.summary_caption("F-11", "F-4", False),
-        text.well_caption("F-12", "producer", START, END),
-        text.well_caption("F-4", "injector", START, END),
-        text.well_outside_range("F-5", "producer", pd.Timestamp("2016-04-20"), pd.Timestamp("2016-08-26")),
-        text.well_phase_plotted("F-14"),
-        text.gauge_failed(pd.Timestamp("2010-10-12")),
-        text.no_gauge("F-5"),
-        text.build_up_sentence("F-12", 5, 0.34, 0.28),
-        text.build_up_sentence("F-11", 3, 6.32, 2.32),
-        text.build_up_sentence("F-11", 1, 6.32, math.nan),
-    ]
-    for monthly in (True, False):
-        found += [
-            text.field_production_plotted(monthly),
-            text.voidage_plotted(monthly),
-            text.phase_plotted(monthly),
-            text.comparison_rate_plotted(monthly),
-            text.comparison_cut_plotted(monthly),
-            text.injection_plotted(monthly),
-        ]
-        for has_arrival in (True, False):
-            for has_events in (True, False):
-                found.append(text.well_production_plotted("F-12", monthly, has_arrival, has_events))
-    found += [text.well_cut_cumulative_plotted(has_events) for has_events in (True, False)]
-    for event in events.EVENTS:
-        found += [event.tag, event.label, event.when, event.note]
-    return found
-
-
-ALL_TEXT = text.all_fixed_text() + computed_text()
-
-
-def test_the_pages_use_every_piece_of_text_and_no_other():
-    app = set(re.findall(r"text\.(\w+)", (ROOT / "app.py").read_text(encoding="utf-8")))
-    site = (ROOT / "site" / "src" / "pages.ts").read_text(encoding="utf-8")
-    public = {n: v for n, v in vars(text).items() if not n.startswith("_")}
-    defined = {n for n, v in public.items() if n.isupper() or getattr(v, "__module__", None) == text.__name__}
-    assert app <= defined
-    unused = {n for n in defined - app if n.lower() not in site}
-    assert unused == {"LEVELS_OFF_BELOW", "all_fixed_text"}
-    assert all(isinstance(t, str) and t.strip() for t in ALL_TEXT)
-
-
-def test_build_up_sentence_says_when_a_well_levels_off_within_a_day():
-    assert text.build_up_sentence("F-12", 5, 0.34, 0.28) == (
-        "From the first to the second full day shut in, F-12's pressure rose by a median of 0.34 bar over 5 "
-        "shut-in periods: it levels off within a day."
-    )
-    assert text.build_up_sentence("F-11", 3, 6.32, 2.32) == (
-        "F-11's pressure was still rising on the second day shut in, by a median of 6.3 bar, and by 2.3 bar on the "
-        "third, over 3 shut-in periods."
-    )
-    assert text.build_up_sentence("F-11", 1, 6.32, math.nan) == (
-        "F-11's pressure was still rising on the second day shut in, by a median of 6.3 bar, over 1 shut-in period."
-    )
-    assert text.build_up_sentence("F-12", 0, math.nan, math.nan) is None
-
-
-def test_summary_caption_names_the_wells_and_why_the_month_was_chosen():
-    assert text.summary_caption("F-12, F-11, F-5", "F-4", True) == (
-        "Production ended on 17 September 2016, so August is the last full month. Wells producing: F-12, F-11, F-5. "
-        "Wells injecting: F-4."
-    )
-    assert text.summary_caption("F-12", "none", False) == "Wells producing: F-12. Wells injecting: none."
+def test_the_site_uses_every_piece_of_text_and_no_other(days):
+    source = "".join((SITE / name).read_text(encoding="utf-8") for name in ("main.ts", "pages.ts"))
+    used = set(re.findall(r"\btext\.(\w+)", source)) | set(re.findall(r'\bintro: "(\w+)"', source))
+    assert used - {"monthly", "daily"} == set(export.page_text(days))
 
 
 def test_daily_view_notes_appear_only_in_the_daily_view():

@@ -20,7 +20,7 @@ export const markdown = (text: string): string =>
 export const list = (names: string[]): string =>
   names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : (names[0] ?? "none");
 
-/** How fast a well's pressure builds back. The wording matches dashboard/text.py. */
+/** How fast a well's pressure builds back, from its median day-to-day rise over its shut-in periods. */
 export function buildUpSentence({ well, periods, secondDay, thirdDay }: BuildUpSpeed): string | null {
   if (Number.isNaN(secondDay)) return null;
   const counted = `${periods} shut-in period${periods === 1 ? "" : "s"}`;

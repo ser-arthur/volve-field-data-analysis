@@ -1,4 +1,4 @@
-"""Per-well figures behind the Well Diagnostics page.
+"""Per-well figures behind the Well Diagnostics and Well Comparison pages.
 
 A well's life in a role runs from its first to its last day with volume in that
 role: oil for a producer, injected water for an injector. F-5 has two lives, as

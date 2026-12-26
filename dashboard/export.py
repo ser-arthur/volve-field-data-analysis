@@ -176,13 +176,12 @@ def page_text(days: pd.DataFrame) -> dict:
         "well_cards": text.WELL_CARD_HELP,
         "well_production": {
             well: {
-                "monthly": text.well_production_plotted(well, True, False, False),
-                "daily": text.well_production_plotted(well, False, False, False),
+                "monthly": text.well_production_plotted(well, True),
+                "daily": text.well_production_plotted(well, False),
             }
             for well in style.WELLS
         },
         "well_phase": {well: text.well_phase_plotted(well) for well in style.WELLS},
-        "well_cut_cumulative": text.well_cut_cumulative_plotted(False),
         "no_gauge": {well: text.no_gauge(well) for well in style.WELLS},
         "outside": {
             label: text.well_outside_range(life.well, life.role, life.start, life.end)

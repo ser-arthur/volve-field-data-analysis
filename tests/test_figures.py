@@ -103,8 +103,8 @@ def test_legends_sit_above_the_plot_area(days, monthly):
         assert fig.layout.legend.y >= 1
 
 
-def _figures_as_the_app_draws_them(days, monthly, start, end):
-    """The page's six charts for one view and date range, sliced the way app.py slices them."""
+def _figures_between(days, monthly, start, end):
+    """The field's six charts for one view and date range."""
     series = field.field_series(days, monthly=monthly)
     if monthly:
         series = series[((series.index + pd.offsets.MonthEnd(0)) >= start) & (series.index <= end)]
@@ -137,7 +137,7 @@ RANGES = {
 @pytest.mark.parametrize("window", list(RANGES), ids=list(RANGES))
 def test_every_panel_leaves_room_above_and_below_its_data(days, monthly, window):
     start, end = RANGES[window]
-    checked = sum(check_room_around_data(fig) for fig in _figures_as_the_app_draws_them(days, monthly, start, end))
+    checked = sum(check_room_around_data(fig) for fig in _figures_between(days, monthly, start, end))
     assert checked > 0
 
 

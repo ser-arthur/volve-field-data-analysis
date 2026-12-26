@@ -1,6 +1,6 @@
 # Evidence register
 
-Every factual sentence on the dashboard, with the evidence for it and the test that checks it. The page text is in `dashboard/text.py`. P1 is Field Overview. P2 is Well Diagnostics, Well Comparison and Reservoir Pressure, which are separate pages on the site in `site/` and tabs of one page in the Streamlit app. Tests are in `tests/`, named by file. Rows marked "Interpretation" read the data, are worded as readings ("consistent with", "points to", "usually means") and have no test.
+Every factual sentence on the dashboard, with the evidence for it and the test that checks it. The page text is in `dashboard/text.py`. P1 is Field Overview. P2 is Well Diagnostics, Well Comparison and Reservoir Pressure, the three pages on wells. Tests are in `tests/`, named by file. Rows marked "Interpretation" read the data, are worded as readings ("consistent with", "points to", "usually means") and have no test.
 
 The site works out its figures in the browser, from tables that `dashboard/export.py` writes. `site/tests/measures.test.ts` checks them against the analysis package over eight date ranges.
 
@@ -32,7 +32,7 @@ Values are shown as reported. Where one is known to be wrong (F-12's water on 24
 | P2-1 | F-5 injected until April 2016, then produced | Lives | wells: `test_each_life_runs_from_first_to_last_day_with_volume_in_the_role` |
 | P2-2 | F-12, 24–25 May 2008: 8,020 Sm³ a day against under 30 on the three days either side, choke and wellhead pressure unchanged | Days around the event | events: `test_f12_may_2008_water_is_ruled_out_by_its_instruments` |
 | P2-3 | F-12 shut in 30 November to 31 December 2014; water cut 96.2%, 31.1%, then 77.5% by December 2015 | F-12 daily and monthly water cut | events: `test_f12_shut_in_and_change_in_december_2014`; wells: `test_f12_water_cut_either_side_of_its_december_2014_shut_in` |
-| P2-4 | Build-up sentence for each well, computed | Build-up speed by well | pressure: `test_build_up_speed_separates_the_wells`; text: `test_build_up_sentence_says_when_a_well_levels_off_within_a_day` |
+| P2-4 | Build-up sentence for each well, computed | Build-up speed by well | pressure: `test_build_up_speed_separates_the_wells`; `site/tests/words.test.ts` |
 | P2-5 | F-12's gauge failed on 12 October 2010 | Gauge states | states: `test_f12_gauge_failed_on_12_october_2010_and_never_recovered`; well_figures: `test_f12_pressure_shows_the_failed_gauge` |
 | P2-6 | Start month of each producer | Lives | wells: `test_producers_start_dates` |
 | P2-7 | F-12 flowed at 4,582 Sm³/d in 2009, 202 in 2014, 568 in 2015 | Rate while flowing by year | wells: `test_rate_while_flowing_by_year` |

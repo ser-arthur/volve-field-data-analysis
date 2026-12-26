@@ -143,7 +143,6 @@ const byResolution = (context: Context, text: { monthly: string; daily: string }
 function fieldPage(context: Context): Part[] {
   const { data } = context;
   const { text } = data;
-  const by = (name: string) => () => byResolution(context, text[name]);
   const draw = (spec: (data: Volve, view: View) => Spec) => chart(context, () => spec(data, context.view));
 
   /** Totals for the dates, then the last full month in them. Dates without a full month get rates alone. */
@@ -180,19 +179,19 @@ function fieldPage(context: Context): Part[] {
     figures,
     section(
       heading("1. Production"),
-      caption(by("field_production")),
+      caption(() => byResolution(context, text.field_production)),
       draw(field.production),
       fixedFindings(context, text.field_production_shows),
     ),
     section(
       heading("2. Voidage Replacement"),
-      caption(by("voidage")),
+      caption(() => byResolution(context, text.voidage)),
       draw(field.voidage),
       fixedFindings(context, text.voidage_shows, text.voidage_limit),
     ),
     section(
       heading("3. Water Cut and Gas-Oil Ratio"),
-      caption(by("phase")),
+      caption(() => byResolution(context, text.phase)),
       draw(field.phase),
       fixedFindings(context, text.phase_shows, text.phase_allocation, text.phase_may_2008),
     ),
@@ -301,7 +300,7 @@ function wellsPage(context: Context): Part[] {
       ),
       section(
         heading("3. Water Cut Against Cumulative Oil"),
-        caption(() => text.well_cut_cumulative),
+        caption(() => text.well_cut_cumulative_plotted),
         chart(context, () => well.cutAgainstCumulative(data, life, view())),
       ),
       section(

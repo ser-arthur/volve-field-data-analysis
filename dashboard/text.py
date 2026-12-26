@@ -1,27 +1,16 @@
-"""Every piece of text the dashboard shows.
+"""The introductions, captions and findings on the dashboard's pages.
 
-Fixed text that quotes a number names the period it describes. Sentences that
-depend on the selection are built by the functions below. docs/evidence-register.md
+Fixed text that quotes a number names the period it describes. The functions
+build the captions that differ by well or by resolution. docs/evidence-register.md
 lists each figure the text quotes with the test that checks it.
 """
 
 from __future__ import annotations
 
-import math
-
 import pandas as pd
 
-# ---------------------------------------------------------------- sidebar
+# ---------------------------------------------------------------- every page
 
-APP_TITLE = "Volve Field Analytics"
-PAGE_ICON = ":material/oil_barrel:"
-PAGE_LABEL = "Page"
-FIELD_PAGE = "1. Field Overview"
-WELL_PAGE = "2. Well Diagnostics"
-RANGE_LABEL = "Date range"
-RESOLUTION_LABEL = "Resolution"
-MONTHLY = "Monthly averages"
-DAILY = "Daily values"
 CREDIT = (
     "Data: Volve production data, Equinor and the Volve licence partners, used under the "
     "[Equinor Open Data Licence](https://www.equinor.com/content/dam/statoil/documents/what-we-do/"
@@ -32,14 +21,8 @@ CREDIT = (
 CHOSEN_DATES = "Chosen dates"
 WHOLE_RECORD = "The text below covers the whole record, February 2008 to September 2016."
 
+# ---------------------------------------------------------------- Field Overview
 
-def _day(date: pd.Timestamp) -> str:
-    return f"{date.day} {date:%B %Y}"
-
-
-# ---------------------------------------------------------------- page 1
-
-FIELD_TITLE = "Field Overview"
 FIELD_INTRO = (
     "Volve is an oil field in the Norwegian North Sea. This is its daily record of production and water injection "
     "from February 2008 to September 2016, as reported by its operator, Equinor. Five wells produced oil, one "
@@ -47,7 +30,6 @@ FIELD_INTRO = (
     "then produced. "
     "Volumes are in standard cubic metres (Sm³), measured at surface conditions."
 )
-SUMMARY_HEADING = "### Field Summary"
 FIELD_LIFE = "Field life"
 LAST_FULL_MONTH = "Last full month"
 PRODUCTION_ENDED = "Production ended on 17 September 2016, so August is the last full month."
@@ -61,11 +43,6 @@ FIELD_CARD_HELP = {
     "oil_rate": "Oil produced over the period, divided by its days.",
     "water_cut": "Water as a share of the oil and water produced over the period.",
 }
-
-
-def summary_caption(producers: str, injectors: str, to_the_end: bool) -> str:
-    why = f"{PRODUCTION_ENDED} " if to_the_end else ""
-    return f"{why}Wells producing: {producers}. Wells injecting: {injectors}."
 
 
 def _basis(monthly: bool) -> str:
@@ -164,14 +141,8 @@ RATE_CUMULATIVE_SHOWS = (
     "rate, so a forecast of oil has to start from a forecast of water cut."
 )
 
-# ---------------------------------------------------------------- page 2
+# ---------------------------------------------------------------- the well pages
 
-WELL_TITLE = "Well Diagnostics"
-WELL_INTRO = (
-    "One well at a time, the producers side by side, and the shut-in pressure record. Each well is shown over the "
-    "part of its life inside the chosen dates. F-5 injected water until April 2016 and then produced oil, so it "
-    "appears in both lists."
-)
 SINGLE_WELL_INTRO = (
     "Production, water cut and downhole pressure, one well at a time. F-5 injected water until April 2016 and then "
     "produced oil, so it appears in both lists."
@@ -191,10 +162,6 @@ def _as_role(role: str) -> str:
     return "a producer" if role == "producer" else "an injector"
 
 
-def well_caption(well: str, role: str, start: pd.Timestamp, end: pd.Timestamp) -> str:
-    return f"{start:%d %b %Y} to {end:%d %b %Y}: the part of {well}'s life as {_as_role(role)} inside the chosen dates."
-
-
 def well_outside_range(well: str, role: str, start: pd.Timestamp, end: pd.Timestamp) -> str:
     return (
         f"{well} has no days as {_as_role(role)} in the chosen dates. Its life in that role runs from "
@@ -202,14 +169,9 @@ def well_outside_range(well: str, role: str, start: pd.Timestamp, end: pd.Timest
     )
 
 
-def well_production_plotted(well: str, monthly: bool, has_arrival: bool, has_events: bool) -> str:
+def well_production_plotted(well: str, monthly: bool) -> str:
     basis = "averaged over the days of each month in the well's life" if monthly else "one value for each day"
-    text = f"{well}'s oil, water and gas, {basis}."
-    if has_arrival:
-        text += " The white triangle marks the month its water cut reached 5% and stayed there for three months."
-    if has_events:
-        text += " Red diamonds mark events on this well, described under the chart."
-    return text
+    return f"{well}'s oil, water and gas, {basis}."
 
 
 def well_phase_plotted(well: str) -> str:
@@ -220,16 +182,10 @@ def well_phase_plotted(well: str) -> str:
     )
 
 
-def well_cut_cumulative_plotted(has_events: bool) -> str:
-    text = (
-        "Water cut against the oil the well has produced so far. This leaves out the time it was shut in and shows how "
-        "much oil it produced as its water cut rose."
-    )
-    if has_events:
-        text += " Events are marked where they fall on the curve."
-    return text
-
-
+WELL_CUT_CUMULATIVE_PLOTTED = (
+    "Water cut against the oil the well has produced so far. This leaves out the time it was shut in and shows how "
+    "much oil it produced as its water cut rose."
+)
 WELL_PRESSURE_PLOTTED = (
     "Pressure at the gauge near the bottom of the well, by day. While the well flows (the line), it is lower than in "
     "the reservoir around it, and that difference drives the flow. Once the well is shut in, or closed (the white "
@@ -237,28 +193,6 @@ WELL_PRESSURE_PLOTTED = (
     "from the day before. Only whole days flowing or shut in are drawn, and readings from a failed, frozen or partly "
     "working gauge are left out."
 )
-LEVELS_OFF_BELOW = 1.0
-
-
-def build_up_sentence(well: str, periods: int, day_2: float, day_3: float) -> str | None:
-    """How fast the well's pressure builds back, from its median day-to-day rise over its shut-in periods."""
-    if periods == 0 or math.isnan(day_2):
-        return None
-    counted = f"{periods} shut-in period{'s' if periods != 1 else ''}"
-    if day_2 < LEVELS_OFF_BELOW:
-        return (
-            f"From the first to the second full day shut in, {well}'s pressure rose by a median of {day_2:.2f} bar "
-            f"over {counted}: it levels off within a day."
-        )
-    third = "" if math.isnan(day_3) else f", and by {day_3:.1f} bar on the third"
-    return (
-        f"{well}'s pressure was still rising on the second day shut in, by a median of {day_2:.1f} bar{third}, "
-        f"over {counted}."
-    )
-
-
-def gauge_failed(date: pd.Timestamp) -> str:
-    return f"The gauge failed on {_day(date)} and gave no reading after that."
 
 
 def no_gauge(well: str) -> str:
@@ -317,7 +251,6 @@ BUILD_UP_PLOTTED = (
     "chosen dates, and others can be added from the list. The table gives each producer's median rise from day 1 to "
     "day 2 and from day 2 to day 3, over its shut-in periods in those dates with three or more readings."
 )
-BUILD_UP_CHOICE = "Shut-in periods with five or more readings:"
 BUILD_UP_SHOWS = (
     "F-12 and F-14 level off within a day: over all their shut-in periods, the median rise on the second day is 0.34 "
     "and 0.37 bar. F-11 rises 6.3 bar on the second day and 2.3 on the third. F-1 C and F-15 D keep rising for "
@@ -339,11 +272,3 @@ NO_SAME_DAY = "No two producers were shut in on the same day in the chosen dates
 def injection_plotted(monthly: bool) -> str:
     basis = "averaged over the days of each month in the well's life" if monthly else "one value for each day"
     return f"Water injected, {basis}, with the time the well was on stream."
-
-
-def all_fixed_text() -> list[str]:
-    """Every fixed string, for the tests."""
-    return [value for name, value in globals().items() if name.isupper() and isinstance(value, str)] + [
-        *FIELD_CARD_HELP.values(),
-        *WELL_CARD_HELP.values(),
-    ]

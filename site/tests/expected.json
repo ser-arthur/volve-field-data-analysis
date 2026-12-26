@@ -292,40 +292,35 @@
     "periods": 17,
     "secondDay": 5.28055,
     "thirdDay": 4.60592,
-    "longest": 27,
-    "sentence": "F-1 C's pressure was still rising on the second day shut in, by a median of 5.3 bar, and by 4.6 bar on the third, over 17 shut-in periods."
+    "longest": 27
    },
    {
     "well": "F-11",
     "periods": 3,
     "secondDay": 6.31915,
     "thirdDay": 2.32053,
-    "longest": 5,
-    "sentence": "F-11's pressure was still rising on the second day shut in, by a median of 6.3 bar, and by 2.3 bar on the third, over 3 shut-in periods."
+    "longest": 5
    },
    {
     "well": "F-12",
     "periods": 5,
     "secondDay": 0.34251,
     "thirdDay": 0.28049,
-    "longest": 12,
-    "sentence": "From the first to the second full day shut in, F-12's pressure rose by a median of 0.34 bar over 5 shut-in periods: it levels off within a day."
+    "longest": 12
    },
    {
     "well": "F-14",
     "periods": 8,
     "secondDay": 0.36624,
     "thirdDay": 0.30525,
-    "longest": 29,
-    "sentence": "From the first to the second full day shut in, F-14's pressure rose by a median of 0.37 bar over 8 shut-in periods: it levels off within a day."
+    "longest": 29
    },
    {
     "well": "F-15 D",
     "periods": 8,
     "secondDay": 8.99041,
     "thirdDay": 3.55389,
-    "longest": 36,
-    "sentence": "F-15 D's pressure was still rising on the second day shut in, by a median of 9.0 bar, and by 3.6 bar on the third, over 8 shut-in periods."
+    "longest": 36
    }
   ],
   "sameDay": [
@@ -474,8 +469,7 @@
     "periods": 2,
     "secondDay": -0.14749,
     "thirdDay": -0.02715,
-    "longest": 29,
-    "sentence": "From the first to the second full day shut in, F-14's pressure rose by a median of -0.15 bar over 2 shut-in periods: it levels off within a day."
+    "longest": 29
    }
   ],
   "sameDay": []
@@ -602,24 +596,21 @@
     "periods": 7,
     "secondDay": 5.8663,
     "thirdDay": 4.85552,
-    "longest": 27,
-    "sentence": "F-1 C's pressure was still rising on the second day shut in, by a median of 5.9 bar, and by 4.9 bar on the third, over 7 shut-in periods."
+    "longest": 27
    },
    {
     "well": "F-11",
     "periods": 2,
     "secondDay": 6.85141,
     "thirdDay": 2.28027,
-    "longest": 4,
-    "sentence": "F-11's pressure was still rising on the second day shut in, by a median of 6.9 bar, and by 2.3 bar on the third, over 2 shut-in periods."
+    "longest": 4
    },
    {
     "well": "F-15 D",
     "periods": 2,
     "secondDay": 7.754075,
     "thirdDay": -2.853925,
-    "longest": 27,
-    "sentence": "F-15 D's pressure was still rising on the second day shut in, by a median of 7.8 bar, and by -2.9 bar on the third, over 2 shut-in periods."
+    "longest": 27
    }
   ],
   "sameDay": [
@@ -797,8 +788,7 @@
     "periods": 1,
     "secondDay": -0.14749,
     "thirdDay": null,
-    "longest": 12,
-    "sentence": "From the first to the second full day shut in, F-14's pressure rose by a median of -0.15 bar over 1 shut-in period: it levels off within a day."
+    "longest": 12
    }
   ],
   "sameDay": []
@@ -937,8 +927,7 @@
     "periods": 2,
     "secondDay": 11.52396,
     "thirdDay": 4.50682,
-    "longest": 12,
-    "sentence": "F-15 D's pressure was still rising on the second day shut in, by a median of 11.5 bar, and by 4.5 bar on the third, over 2 shut-in periods."
+    "longest": 12
    }
   ],
   "sameDay": [
