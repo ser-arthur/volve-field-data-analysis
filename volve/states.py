@@ -34,6 +34,7 @@ FROZEN_MIN_REPEATS = 2
 FROZEN_DECIMALS = 3
 OUTAGE_MAX_RATIO = 0.97
 OUTAGE_RATIO_MATCH = 0.01
+OUTAGE_TEMPERATURE_SHARE = 0.95
 
 ROLES = {"production": "producer", "injection": "injector"}
 
@@ -101,7 +102,10 @@ def gauge_state(well_days: pd.DataFrame) -> pd.Series:
     previous day's reading, or of the next day's, the signature of a gauge that
     stopped or came back part-way through the day while the missing hours counted
     as zero. A well's own response never moves both by the same fraction: shutting
-    in raises the pressure while the temperature falls.
+    in raises the pressure while the temperature falls. A day the well produced with
+    the gauge below OUTAGE_TEMPERATURE_SHARE of its usual producing temperature
+    counts too. The gauge sits near the reservoir and stays hot while the well
+    flows, so a colder average includes hours without a true reading.
     """
     p = well_days["dhp"]
     t = well_days["dht"]
@@ -143,6 +147,9 @@ def gauge_state(well_days: pd.DataFrame) -> pd.Series:
     state[same_fraction(previous_p, previous_t) | same_fraction(p.shift(-1), t.shift(-1))] = "partial_outage"
 
     producing = (well_days["flow"] == "production") & (well_days["hours"] > 0)
+    working = producing & (state == "live")
+    state[working & (t < OUTAGE_TEMPERATURE_SHARE * t[working].median())] = "partial_outage"
+
     if producing.any():
         first_production = well_days.loc[producing, "date"].min()
         state[p.notna() & (well_days["date"] < first_production)] = "commissioning"

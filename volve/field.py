@@ -206,15 +206,23 @@ def injection_efficiency(days: pd.DataFrame) -> pd.Series:
 
 
 def well_rate_vs_cumulative(days: pd.DataFrame) -> pd.DataFrame:
-    """Each producer's monthly oil rate while flowing, against its cumulative oil at the end of the month."""
+    """Each producer's monthly oil rate while flowing, against its cumulative oil at the end of the month.
+
+    The rate uses only days with hours on stream. Cumulative oil includes every
+    day, so oil booked against zero hours still counts towards the total.
+    """
     present = days[days["has_row"] & (days["role"] == "producer")]
+    present = present.assign(flowing_oil=present["oil"].where(present["hours"] > 0, 0.0))
     monthly = (
-        present.groupby(["well", present["date"].dt.to_period("M")])[["oil", "hours"]].sum().reset_index()
-    ).rename(columns={"date": "month"})
+        present.groupby(["well", present["date"].dt.to_period("M")])[["oil", "flowing_oil", "hours"]]
+        .sum()
+        .reset_index()
+        .rename(columns={"date": "month"})
+    )
     monthly["cum_oil"] = monthly.groupby("well")["oil"].cumsum()
     monthly = monthly[(monthly["hours"] >= MIN_HOURS_FOR_RATE) & (monthly["oil"] > 0)].copy()
-    monthly["oil_rate"] = rates.rate_per_day(monthly["oil"], monthly["hours"])
-    return monthly.reset_index(drop=True)
+    monthly["oil_rate"] = rates.rate_per_day(monthly["flowing_oil"], monthly["hours"])
+    return monthly.drop(columns="flowing_oil").reset_index(drop=True)
 
 
 @dataclass
