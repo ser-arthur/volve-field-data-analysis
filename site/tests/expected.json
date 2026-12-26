@@ -1,0 +1,1107 @@
+{
+ "the whole record": {
+  "from": 13921,
+  "to": 17061,
+  "headline": {
+   "from": 17014,
+   "to": 17044,
+   "month": 559,
+   "oilRate": 804.989032,
+   "waterCut": 80.198777,
+   "vrr": 1.050442,
+   "cumulativeVrr": 1.196388,
+   "cumulativeOil": 10.028471,
+   "producers": [
+    "F-12",
+    "F-11",
+    "F-5"
+   ],
+   "injectors": [
+    "F-4"
+   ]
+  },
+  "summaries": [
+   {
+    "from": 13921,
+    "to": 17025,
+    "volume": 4.57961,
+    "uptime": 87.498751,
+    "rate": 1685.640642
+   },
+   {
+    "from": 14073,
+    "to": 16995,
+    "volume": 3.942233,
+    "uptime": 89.482374,
+    "rate": 1507.217812
+   },
+   {
+    "from": 15910,
+    "to": 17061,
+    "volume": 1.147849,
+    "uptime": 94.061835,
+    "rate": 1058.352379
+   },
+   {
+    "from": 16086,
+    "to": 16988,
+    "volume": 0.148519,
+    "uptime": 82.248213,
+    "rate": 199.970765
+   },
+   {
+    "from": 16182,
+    "to": 16897,
+    "volume": 0.177709,
+    "uptime": 58.030919,
+    "rate": 427.69853
+   },
+   {
+    "from": 16911,
+    "to": 17039,
+    "volume": 0.041161,
+    "uptime": 96.03763,
+    "rate": 332.239602
+   },
+   {
+    "from": 13992,
+    "to": 17061,
+    "volume": 16.240727,
+    "uptime": 87.224703,
+    "rate": 6062.615177
+   },
+   {
+    "from": 14117,
+    "to": 16897,
+    "volume": 14.089406,
+    "uptime": 86.684238,
+    "rate": 5844.226833
+   }
+  ],
+  "rateByYear": [
+   {
+    "well": "F-12",
+    "year": 2008,
+    "rate": 3904.328215,
+    "oil": 1173446.66,
+    "hours": 7213.20501
+   },
+   {
+    "well": "F-12",
+    "year": 2009,
+    "rate": 4581.590707,
+    "oil": 1522540.54,
+    "hours": 7975.60832
+   },
+   {
+    "well": "F-12",
+    "year": 2010,
+    "rate": 2575.107772,
+    "oil": 873827.95,
+    "hours": 8144.07499
+   },
+   {
+    "well": "F-12",
+    "year": 2011,
+    "rate": 1205.856165,
+    "oil": 339718.07,
+    "hours": 6761.36501
+   },
+   {
+    "well": "F-12",
+    "year": 2012,
+    "rate": 765.695096,
+    "oil": 225822.36,
+    "hours": 7078.19166
+   },
+   {
+    "well": "F-12",
+    "year": 2013,
+    "rate": 450.669182,
+    "oil": 138153.5,
+    "hours": 7357.24592
+   },
+   {
+    "well": "F-12",
+    "year": 2014,
+    "rate": 202.299168,
+    "oil": 57998.8,
+    "hours": 6880.75592
+   },
+   {
+    "well": "F-12",
+    "year": 2015,
+    "rate": 567.521983,
+    "oil": 200201.18,
+    "hours": 8466.32987
+   },
+   {
+    "well": "F-12",
+    "year": 2016,
+    "rate": 215.796625,
+    "oil": 47900.49,
+    "hours": 5327.29258
+   },
+   {
+    "well": "F-14",
+    "year": 2008,
+    "rate": 3789.003361,
+    "oil": 590928.49,
+    "hours": 3743.01166
+   },
+   {
+    "well": "F-14",
+    "year": 2009,
+    "rate": 3575.846882,
+    "oil": 1161851.5,
+    "hours": 7797.99497
+   },
+   {
+    "well": "F-14",
+    "year": 2010,
+    "rate": 2434.249694,
+    "oil": 816074.6,
+    "hours": 8045.92497
+   },
+   {
+    "well": "F-14",
+    "year": 2011,
+    "rate": 1792.50707,
+    "oil": 508247.33,
+    "hours": 6804.95833
+   },
+   {
+    "well": "F-14",
+    "year": 2012,
+    "rate": 1181.939212,
+    "oil": 348383.97,
+    "hours": 7074.15
+   },
+   {
+    "well": "F-14",
+    "year": 2013,
+    "rate": 812.957532,
+    "oil": 263758.2,
+    "hours": 7786.62667
+   },
+   {
+    "well": "F-14",
+    "year": 2014,
+    "rate": 438.848217,
+    "oil": 151564.46,
+    "hours": 8288.85
+   },
+   {
+    "well": "F-14",
+    "year": 2015,
+    "rate": 218.996866,
+    "oil": 78395.71,
+    "hours": 8591.43362
+   },
+   {
+    "well": "F-14",
+    "year": 2016,
+    "rate": 119.097581,
+    "oil": 23029.13,
+    "hours": 4640.72497
+   },
+   {
+    "well": "F-11",
+    "year": 2013,
+    "rate": 1138.337878,
+    "oil": 156100.83,
+    "hours": 3291.13174
+   },
+   {
+    "well": "F-11",
+    "year": 2014,
+    "rate": 1057.289628,
+    "oil": 362223.03,
+    "hours": 8222.3002
+   },
+   {
+    "well": "F-11",
+    "year": 2015,
+    "rate": 1327.933574,
+    "oil": 464791.03,
+    "hours": 8400.25807
+   },
+   {
+    "well": "F-11",
+    "year": 2016,
+    "rate": 644.885763,
+    "oil": 163707.64,
+    "hours": 6092.52613
+   },
+   {
+    "well": "F-15 D",
+    "year": 2014,
+    "rate": 236.833346,
+    "oil": 68135.8,
+    "hours": 6904.68308
+   },
+   {
+    "well": "F-15 D",
+    "year": 2015,
+    "rate": 180.471622,
+    "oil": 55099.3,
+    "hours": 7327.37471
+   },
+   {
+    "well": "F-15 D",
+    "year": 2016,
+    "rate": 168.895364,
+    "oil": 25283.46,
+    "hours": 3592.77499
+   },
+   {
+    "well": "F-1 C",
+    "year": 2014,
+    "rate": 514.455088,
+    "oil": 103185.4,
+    "hours": 4813.73332
+   },
+   {
+    "well": "F-1 C",
+    "year": 2015,
+    "rate": 394.252825,
+    "oil": 62235.27,
+    "hours": 3788.54985
+   },
+   {
+    "well": "F-1 C",
+    "year": 2016,
+    "rate": 215.31509,
+    "oil": 12288.66,
+    "hours": 1369.74998
+   },
+   {
+    "well": "F-5",
+    "year": 2016,
+    "rate": 332.239602,
+    "oil": 41160.68,
+    "hours": 2973.32502
+   }
+  ],
+  "buildUpSpeed": [
+   {
+    "well": "F-1 C",
+    "periods": 17,
+    "secondDay": 5.28055,
+    "thirdDay": 4.60592,
+    "longest": 27,
+    "sentence": "F-1 C's pressure was still rising on the second day shut in, by a median of 5.3 bar, and by 4.6 bar on the third, over 17 shut-in periods."
+   },
+   {
+    "well": "F-11",
+    "periods": 3,
+    "secondDay": 6.31915,
+    "thirdDay": 2.32053,
+    "longest": 5,
+    "sentence": "F-11's pressure was still rising on the second day shut in, by a median of 6.3 bar, and by 2.3 bar on the third, over 3 shut-in periods."
+   },
+   {
+    "well": "F-12",
+    "periods": 5,
+    "secondDay": 0.34251,
+    "thirdDay": 0.28049,
+    "longest": 12,
+    "sentence": "From the first to the second full day shut in, F-12's pressure rose by a median of 0.34 bar over 5 shut-in periods: it levels off within a day."
+   },
+   {
+    "well": "F-14",
+    "periods": 8,
+    "secondDay": 0.36624,
+    "thirdDay": 0.30525,
+    "longest": 29,
+    "sentence": "From the first to the second full day shut in, F-14's pressure rose by a median of 0.37 bar over 8 shut-in periods: it levels off within a day."
+   },
+   {
+    "well": "F-15 D",
+    "periods": 8,
+    "secondDay": 8.99041,
+    "thirdDay": 3.55389,
+    "longest": 36,
+    "sentence": "F-15 D's pressure was still rising on the second day shut in, by a median of 9.0 bar, and by 3.6 bar on the third, over 8 shut-in periods."
+   }
+  ],
+  "sameDay": [
+   {
+    "a": "F-1 C",
+    "b": "F-11",
+    "days": 9,
+    "median": -59.91103,
+    "largest": 68.71376,
+    "first": 16302,
+    "last": 16908
+   },
+   {
+    "a": "F-1 C",
+    "b": "F-14",
+    "days": 4,
+    "median": -30.681895,
+    "largest": 68.35757,
+    "first": 16302,
+    "last": 16675
+   },
+   {
+    "a": "F-1 C",
+    "b": "F-15 D",
+    "days": 55,
+    "median": -0.60964,
+    "largest": 54.49578,
+    "first": 16302,
+    "last": 16677
+   },
+   {
+    "a": "F-11",
+    "b": "F-14",
+    "days": 6,
+    "median": 3.858835,
+    "largest": 19.3888,
+    "first": 15918,
+    "last": 16675
+   },
+   {
+    "a": "F-11",
+    "b": "F-15 D",
+    "days": 5,
+    "median": 32.29648,
+    "largest": 51.3375,
+    "first": 16302,
+    "last": 16677
+   },
+   {
+    "a": "F-12",
+    "b": "F-14",
+    "days": 15,
+    "median": 15.87955,
+    "largest": 20.52646,
+    "first": 14329,
+    "last": 14848
+   },
+   {
+    "a": "F-14",
+    "b": "F-15 D",
+    "days": 4,
+    "median": 41.001415,
+    "largest": 54.14639,
+    "first": 16302,
+    "last": 16675
+   }
+  ]
+ },
+ "one year": {
+  "from": 15340,
+  "to": 15705,
+  "headline": {
+   "from": 15675,
+   "to": 15705,
+   "month": 515,
+   "oilRate": 1498.17871,
+   "waterCut": 82.90219,
+   "vrr": 1.102568,
+   "cumulativeVrr": 1.270826,
+   "cumulativeOil": 7.560841,
+   "producers": [
+    "F-12",
+    "F-14"
+   ],
+   "injectors": [
+    "F-4",
+    "F-5"
+   ]
+  },
+  "summaries": [
+   {
+    "from": 15340,
+    "to": 15705,
+    "volume": 0.225822,
+    "uptime": 80.580506,
+    "rate": 765.695096
+   },
+   {
+    "from": 15340,
+    "to": 15705,
+    "volume": 0.348384,
+    "uptime": 80.534495,
+    "rate": 1181.939212
+   },
+   null,
+   null,
+   null,
+   null,
+   {
+    "from": 15340,
+    "to": 15705,
+    "volume": 1.460918,
+    "uptime": 79.803525,
+    "rate": 5001.757947
+   },
+   {
+    "from": 15340,
+    "to": 15705,
+    "volume": 1.514296,
+    "uptime": 80.34912,
+    "rate": 5149.111697
+   }
+  ],
+  "rateByYear": [
+   {
+    "well": "F-12",
+    "year": 2012,
+    "rate": 765.695096,
+    "oil": 225822.36,
+    "hours": 7078.19166
+   },
+   {
+    "well": "F-14",
+    "year": 2012,
+    "rate": 1181.939212,
+    "oil": 348383.97,
+    "hours": 7074.15
+   }
+  ],
+  "buildUpSpeed": [
+   {
+    "well": "F-14",
+    "periods": 2,
+    "secondDay": -0.14749,
+    "thirdDay": -0.02715,
+    "longest": 29,
+    "sentence": "From the first to the second full day shut in, F-14's pressure rose by a median of -0.15 bar over 2 shut-in periods: it levels off within a day."
+   }
+  ],
+  "sameDay": []
+ },
+ "months cut short at both ends": {
+  "from": 16504,
+  "to": 16759,
+  "headline": {
+   "from": 16709,
+   "to": 16739,
+   "month": 549,
+   "oilRate": 1860.674194,
+   "waterCut": 76.824451,
+   "vrr": 1.085775,
+   "cumulativeVrr": 1.206939,
+   "cumulativeOil": 9.603425,
+   "producers": [
+    "F-12",
+    "F-14",
+    "F-11",
+    "F-15 D",
+    "F-1 C"
+   ],
+   "injectors": [
+    "F-4",
+    "F-5"
+   ]
+  },
+  "summaries": [
+   {
+    "from": 16504,
+    "to": 16759,
+    "volume": 0.133865,
+    "uptime": 96.689722,
+    "rate": 540.814048
+   },
+   {
+    "from": 16504,
+    "to": 16759,
+    "volume": 0.052692,
+    "uptime": 98.010123,
+    "rate": 210.005213
+   },
+   {
+    "from": 16504,
+    "to": 16759,
+    "volume": 0.352279,
+    "uptime": 95.436058,
+    "rate": 1441.898138
+   },
+   {
+    "from": 16504,
+    "to": 16759,
+    "volume": 0.038165,
+    "uptime": 84.479705,
+    "rate": 176.471749
+   },
+   {
+    "from": 16504,
+    "to": 16759,
+    "volume": 0.035787,
+    "uptime": 39.608694,
+    "rate": 352.938018
+   },
+   null,
+   {
+    "from": 16504,
+    "to": 16759,
+    "volume": 1.183994,
+    "uptime": 96.916378,
+    "rate": 4772.129521
+   },
+   {
+    "from": 16504,
+    "to": 16759,
+    "volume": 1.10739,
+    "uptime": 95.736753,
+    "rate": 4518.372532
+   }
+  ],
+  "rateByYear": [
+   {
+    "well": "F-12",
+    "year": 2015,
+    "rate": 540.814048,
+    "oil": 133865.37,
+    "hours": 5940.61654
+   },
+   {
+    "well": "F-14",
+    "year": 2015,
+    "rate": 210.005213,
+    "oil": 52691.55,
+    "hours": 6021.74196
+   },
+   {
+    "well": "F-11",
+    "year": 2015,
+    "rate": 1441.898138,
+    "oil": 352279.23,
+    "hours": 5863.5914
+   },
+   {
+    "well": "F-15 D",
+    "year": 2015,
+    "rate": 176.471749,
+    "oil": 38165.2,
+    "hours": 5190.43306
+   },
+   {
+    "well": "F-1 C",
+    "year": 2015,
+    "rate": 352.938018,
+    "oil": 35787.3,
+    "hours": 2433.55818
+   }
+  ],
+  "buildUpSpeed": [
+   {
+    "well": "F-1 C",
+    "periods": 7,
+    "secondDay": 5.8663,
+    "thirdDay": 4.85552,
+    "longest": 27,
+    "sentence": "F-1 C's pressure was still rising on the second day shut in, by a median of 5.9 bar, and by 4.9 bar on the third, over 7 shut-in periods."
+   },
+   {
+    "well": "F-11",
+    "periods": 2,
+    "secondDay": 6.85141,
+    "thirdDay": 2.28027,
+    "longest": 4,
+    "sentence": "F-11's pressure was still rising on the second day shut in, by a median of 6.9 bar, and by 2.3 bar on the third, over 2 shut-in periods."
+   },
+   {
+    "well": "F-15 D",
+    "periods": 2,
+    "secondDay": 7.754075,
+    "thirdDay": -2.853925,
+    "longest": 27,
+    "sentence": "F-15 D's pressure was still rising on the second day shut in, by a median of 7.8 bar, and by -2.9 bar on the third, over 2 shut-in periods."
+   }
+  ],
+  "sameDay": [
+   {
+    "a": "F-1 C",
+    "b": "F-11",
+    "days": 6,
+    "median": -39.05742,
+    "largest": 68.71376,
+    "first": 16674,
+    "last": 16741
+   },
+   {
+    "a": "F-1 C",
+    "b": "F-14",
+    "days": 2,
+    "median": -1.255885,
+    "largest": 2.209,
+    "first": 16674,
+    "last": 16675
+   },
+   {
+    "a": "F-1 C",
+    "b": "F-15 D",
+    "days": 13,
+    "median": -29.33272,
+    "largest": 54.49578,
+    "first": 16635,
+    "last": 16677
+   },
+   {
+    "a": "F-11",
+    "b": "F-14",
+    "days": 2,
+    "median": 3.440495,
+    "largest": 6.96143,
+    "first": 16674,
+    "last": 16675
+   },
+   {
+    "a": "F-11",
+    "b": "F-15 D",
+    "days": 3,
+    "median": 32.10921,
+    "largest": 32.29648,
+    "first": 16674,
+    "last": 16677
+   },
+   {
+    "a": "F-14",
+    "b": "F-15 D",
+    "days": 2,
+    "median": 28.65082,
+    "largest": 32.18965,
+    "first": 16674,
+    "last": 16675
+   }
+  ]
+ },
+ "before injection started": {
+  "from": 13921,
+  "to": 13979,
+  "headline": {
+   "from": 13939,
+   "to": 13969,
+   "month": 458,
+   "oilRate": 2689.072903,
+   "waterCut": 0.032882,
+   "vrr": 0.0,
+   "cumulativeVrr": 0.0,
+   "cumulativeOil": 0.132452,
+   "producers": [
+    "F-12"
+   ],
+   "injectors": []
+  },
+  "summaries": [
+   {
+    "from": 13921,
+    "to": 13979,
+    "volume": 0.163194,
+    "uptime": 91.93032,
+    "rate": 3008.801319
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "rateByYear": [
+   {
+    "well": "F-12",
+    "year": 2008,
+    "rate": 3008.801319,
+    "oil": 163194.04,
+    "hours": 1301.73333
+   }
+  ],
+  "buildUpSpeed": [],
+  "sameDay": []
+ },
+ "inside a field stop": {
+  "from": 15572,
+  "to": 15603,
+  "headline": {
+   "from": 15572,
+   "to": 15603,
+   "month": null,
+   "oilRate": 0.0,
+   "waterCut": null,
+   "vrr": null,
+   "cumulativeVrr": 1.281154,
+   "cumulativeOil": 7.404222,
+   "producers": [],
+   "injectors": [
+    "F-4",
+    "F-5"
+   ]
+  },
+  "summaries": [
+   {
+    "from": 15572,
+    "to": 15603,
+    "volume": 0.0,
+    "uptime": 0.0,
+    "rate": null
+   },
+   {
+    "from": 15572,
+    "to": 15603,
+    "volume": 0.0,
+    "uptime": 0.124783,
+    "rate": 0.0
+   },
+   null,
+   null,
+   null,
+   null,
+   {
+    "from": 15572,
+    "to": 15603,
+    "volume": 0.000896,
+    "uptime": 0.434027,
+    "rate": 6454.141725
+   },
+   {
+    "from": 15572,
+    "to": 15603,
+    "volume": 0.001733,
+    "uptime": 1.166451,
+    "rate": 4641.627365
+   }
+  ],
+  "rateByYear": [
+   {
+    "well": "F-14",
+    "year": 2012,
+    "rate": 0.0,
+    "oil": 0.0,
+    "hours": 0.95833
+   }
+  ],
+  "buildUpSpeed": [
+   {
+    "well": "F-14",
+    "periods": 1,
+    "secondDay": -0.14749,
+    "thirdDay": null,
+    "longest": 12,
+    "sentence": "From the first to the second full day shut in, F-14's pressure rose by a median of -0.15 bar over 1 shut-in period: it levels off within a day."
+   }
+  ],
+  "sameDay": []
+ },
+ "the change of role on F-5": {
+  "from": 16861,
+  "to": 16982,
+  "headline": {
+   "from": 16953,
+   "to": 16982,
+   "month": 557,
+   "oilRate": 1188.644667,
+   "waterCut": 85.024338,
+   "vrr": 1.08049,
+   "cumulativeVrr": 1.1978,
+   "cumulativeOil": 9.972457,
+   "producers": [
+    "F-12",
+    "F-14",
+    "F-11",
+    "F-15 D",
+    "F-5"
+   ],
+   "injectors": [
+    "F-4"
+   ]
+  },
+  "summaries": [
+   {
+    "from": 16861,
+    "to": 16982,
+    "volume": 0.024786,
+    "uptime": 99.234688,
+    "rate": 204.726964
+   },
+   {
+    "from": 16861,
+    "to": 16982,
+    "volume": 0.013154,
+    "uptime": 99.302709,
+    "rate": 108.578419
+   },
+   {
+    "from": 16861,
+    "to": 16982,
+    "volume": 0.068572,
+    "uptime": 95.099043,
+    "rate": 591.031958
+   },
+   {
+    "from": 16861,
+    "to": 16982,
+    "volume": 0.016455,
+    "uptime": 82.283128,
+    "rate": 163.914547
+   },
+   {
+    "from": 16861,
+    "to": 16897,
+    "volume": 0.004589,
+    "uptime": 56.034158,
+    "rate": 221.350989
+   },
+   {
+    "from": 16911,
+    "to": 16982,
+    "volume": 0.022246,
+    "uptime": 98.163098,
+    "rate": 314.760875
+   },
+   {
+    "from": 16861,
+    "to": 16982,
+    "volume": 0.887841,
+    "uptime": 98.955487,
+    "rate": 7354.196999
+   },
+   {
+    "from": 16861,
+    "to": 16897,
+    "volume": 0.160038,
+    "uptime": 94.884573,
+    "rate": 4558.527319
+   }
+  ],
+  "rateByYear": [
+   {
+    "well": "F-12",
+    "year": 2016,
+    "rate": 204.726964,
+    "oil": 24785.54,
+    "hours": 2905.59166
+   },
+   {
+    "well": "F-14",
+    "year": 2016,
+    "rate": 108.578419,
+    "oil": 13154.2,
+    "hours": 2907.58332
+   },
+   {
+    "well": "F-11",
+    "year": 2016,
+    "rate": 591.031958,
+    "oil": 68572.02,
+    "hours": 2784.49999
+   },
+   {
+    "well": "F-15 D",
+    "year": 2016,
+    "rate": 163.914547,
+    "oil": 16454.63,
+    "hours": 2409.24999
+   },
+   {
+    "well": "F-1 C",
+    "year": 2016,
+    "rate": 221.350989,
+    "oil": 4589.19,
+    "hours": 497.58332
+   },
+   {
+    "well": "F-5",
+    "year": 2016,
+    "rate": 314.760875,
+    "oil": 22246.49,
+    "hours": 1696.25834
+   }
+  ],
+  "buildUpSpeed": [
+   {
+    "well": "F-15 D",
+    "periods": 2,
+    "secondDay": 11.52396,
+    "thirdDay": 4.50682,
+    "longest": 12,
+    "sentence": "F-15 D's pressure was still rising on the second day shut in, by a median of 11.5 bar, and by 4.5 bar on the third, over 2 shut-in periods."
+   }
+  ],
+  "sameDay": [
+   {
+    "a": "F-1 C",
+    "b": "F-11",
+    "days": 1,
+    "median": -25.62194,
+    "largest": 25.62194,
+    "first": 16908,
+    "last": 16908
+   }
+  ]
+ },
+ "the last 17 days": {
+  "from": 17045,
+  "to": 17061,
+  "headline": {
+   "from": 17045,
+   "to": 17061,
+   "month": null,
+   "oilRate": 506.422353,
+   "waterCut": 84.456757,
+   "vrr": 1.104933,
+   "cumulativeVrr": 1.196188,
+   "cumulativeOil": 10.037081,
+   "producers": [
+    "F-11"
+   ],
+   "injectors": [
+    "F-4"
+   ]
+  },
+  "summaries": [
+   null,
+   null,
+   {
+    "from": 17045,
+    "to": 17061,
+    "volume": 0.008609,
+    "uptime": 96.145868,
+    "rate": 526.722953
+   },
+   null,
+   null,
+   null,
+   {
+    "from": 17045,
+    "to": 17061,
+    "volume": 0.061201,
+    "uptime": 83.359885,
+    "rate": 4318.666808
+   },
+   null
+  ],
+  "rateByYear": [
+   {
+    "well": "F-11",
+    "year": 2016,
+    "rate": 526.722953,
+    "oil": 8609.18,
+    "hours": 392.27514
+   }
+  ],
+  "buildUpSpeed": [],
+  "sameDay": []
+ },
+ "one day": {
+  "from": 16601,
+  "to": 16601,
+  "headline": {
+   "from": 16601,
+   "to": 16601,
+   "month": null,
+   "oilRate": 2826.02,
+   "waterCut": 67.314361,
+   "vrr": 1.024625,
+   "cumulativeVrr": 1.211112,
+   "cumulativeOil": 9.308177,
+   "producers": [
+    "F-12",
+    "F-14",
+    "F-11",
+    "F-15 D",
+    "F-1 C"
+   ],
+   "injectors": [
+    "F-4",
+    "F-5"
+   ]
+  },
+  "summaries": [
+   {
+    "from": 16601,
+    "to": 16601,
+    "volume": 0.000683,
+    "uptime": 100.0,
+    "rate": 682.66
+   },
+   {
+    "from": 16601,
+    "to": 16601,
+    "volume": 0.0002,
+    "uptime": 100.0,
+    "rate": 200.25
+   },
+   {
+    "from": 16601,
+    "to": 16601,
+    "volume": 0.001584,
+    "uptime": 100.0,
+    "rate": 1583.82
+   },
+   {
+    "from": 16601,
+    "to": 16601,
+    "volume": 0.000119,
+    "uptime": 100.0,
+    "rate": 119.23
+   },
+   {
+    "from": 16601,
+    "to": 16601,
+    "volume": 0.00024,
+    "uptime": 100.0,
+    "rate": 240.06
+   },
+   null,
+   {
+    "from": 16601,
+    "to": 16601,
+    "volume": 0.004522,
+    "uptime": 100.0,
+    "rate": 4522.339324
+   },
+   {
+    "from": 16601,
+    "to": 16601,
+    "volume": 0.004337,
+    "uptime": 100.0,
+    "rate": 4336.630501
+   }
+  ],
+  "rateByYear": [
+   {
+    "well": "F-12",
+    "year": 2015,
+    "rate": 682.66,
+    "oil": 682.66,
+    "hours": 24.0
+   },
+   {
+    "well": "F-14",
+    "year": 2015,
+    "rate": 200.25,
+    "oil": 200.25,
+    "hours": 24.0
+   },
+   {
+    "well": "F-11",
+    "year": 2015,
+    "rate": 1583.82,
+    "oil": 1583.82,
+    "hours": 24.0
+   },
+   {
+    "well": "F-15 D",
+    "year": 2015,
+    "rate": 119.23,
+    "oil": 119.23,
+    "hours": 24.0
+   },
+   {
+    "well": "F-1 C",
+    "year": 2015,
+    "rate": 240.06,
+    "oil": 240.06,
+    "hours": 24.0
+   }
+  ],
+  "buildUpSpeed": [],
+  "sameDay": []
+ }
+}

@@ -8,3 +8,6 @@ volve-archive/
 .venv/
 .pytest_cache/
 .ruff_cache/
+node_modules/
+site/dist/
+site/src/volve.json

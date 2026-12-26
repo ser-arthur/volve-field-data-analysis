@@ -1,6 +1,8 @@
 # Evidence register
 
-Every factual sentence on the dashboard, with the evidence for it and the test that checks it. The page text is in `dashboard/text.py`. P1 is the Field Overview page and P2 the Well Diagnostics page; tests are in `tests/`, named by file. Rows marked "Interpretation" read the data, are worded as readings ("consistent with", "points to", "usually means") and have no test.
+Every factual sentence on the dashboard, with the evidence for it and the test that checks it. The page text is in `dashboard/text.py`. P1 is Field Overview. P2 is Well Diagnostics, Well Comparison and Reservoir Pressure, which are separate pages on the site in `site/` and tabs of one page in the Streamlit app. Tests are in `tests/`, named by file. Rows marked "Interpretation" read the data, are worded as readings ("consistent with", "points to", "usually means") and have no test.
+
+The site works out its figures in the browser, from tables that `dashboard/export.py` writes. `site/tests/measures.test.ts` checks them against the analysis package over eight date ranges.
 
 Values are shown as reported. Where one is known to be wrong (F-12's water on 24 and 25 May 2008), the page says so next to the chart and leaves the value in.
 

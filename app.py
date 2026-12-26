@@ -418,7 +418,12 @@ elif page == text.WELL_PAGE:
                 shows(text.SHUT_IN_SHOWS)
 
             st.markdown("### 2. Build-Up After Shutting In")
-            st.caption(text.BUILD_UP_PLOTTED)
+            in_range_periods = well_tables["periods"][well_tables["periods"]["start"].between(start, end)]
+            speed = pressure.build_up_speed(in_range_periods, well_tables["readings"])
+            if speed.empty:
+                st.info(text.NO_BUILD_UP)
+            else:
+                st.caption(text.BUILD_UP_PLOTTED)
             periods = well_tables["periods"]
             periods = periods[(periods["readings"] >= 5) & periods["start"].between(start, end)]
             labels = {
@@ -428,15 +433,15 @@ elif page == text.WELL_PAGE:
             preferred = [
                 key for key in labels if key.startswith(("F-14, from 14 Aug 2012", "F-15 D, from 26 Nov 2014"))
             ]
-            chosen = st.multiselect(text.BUILD_UP_CHOICE, list(labels), default=preferred or list(labels)[:2])
+            chosen = []
+            if labels:
+                chosen = st.multiselect(text.BUILD_UP_CHOICE, list(labels), default=preferred or list(labels)[:2])
             if chosen:
                 curves = {}
                 for key in chosen:
                     period = periods.loc[labels[key]]
                     curves[key] = (period["well"], pressure.build_up(well_tables["readings"], period))
                 st.plotly_chart(well_figures.build_ups(curves), width="stretch")
-            in_range_periods = well_tables["periods"][well_tables["periods"]["start"].between(start, end)]
-            speed = pressure.build_up_speed(in_range_periods, well_tables["readings"])
             if not speed.empty:
                 st.dataframe(
                     speed.rename(
@@ -454,7 +459,7 @@ elif page == text.WELL_PAGE:
                         "Median change, day 2 to 3 (bar)": st.column_config.NumberColumn(format="%.2f"),
                     },
                 )
-            shows(text.BUILD_UP_SHOWS)
+                shows(text.BUILD_UP_SHOWS)
 
             st.markdown("### 3. Same-Day Shut-In Readings")
             pairs = pressure.same_day(readings)

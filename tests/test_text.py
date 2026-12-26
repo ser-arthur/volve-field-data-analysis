@@ -47,11 +47,14 @@ def computed_text():
 ALL_TEXT = text.all_fixed_text() + computed_text()
 
 
-def test_the_page_uses_every_piece_of_text_and_no_other():
-    used = set(re.findall(r"text\.(\w+)", (ROOT / "app.py").read_text(encoding="utf-8")))
+def test_the_pages_use_every_piece_of_text_and_no_other():
+    app = set(re.findall(r"text\.(\w+)", (ROOT / "app.py").read_text(encoding="utf-8")))
+    site = (ROOT / "site" / "src" / "pages.ts").read_text(encoding="utf-8")
     public = {n: v for n, v in vars(text).items() if not n.startswith("_")}
     defined = {n for n, v in public.items() if n.isupper() or getattr(v, "__module__", None) == text.__name__}
-    assert used == defined - {"LEVELS_OFF_BELOW", "all_fixed_text"}
+    assert app <= defined
+    unused = {n for n in defined - app if n.lower() not in site}
+    assert unused == {"LEVELS_OFF_BELOW", "all_fixed_text"}
     assert all(isinstance(t, str) and t.strip() for t in ALL_TEXT)
 
 
@@ -72,11 +75,11 @@ def test_build_up_sentence_says_when_a_well_levels_off_within_a_day():
 
 def test_summary_caption_names_the_period_and_the_wells():
     assert text.summary_caption("August 2016", True, "F-12, F-11, F-5", "F-4", pd.Timestamp("2016-08-31")) == (
-        "August 2016, the last complete month in the selected range. Producers: F-12, F-11, F-5. Injectors: F-4. "
+        "August 2016, the last complete month in the chosen dates. Producers: F-12, F-11, F-5. Injectors: F-4. "
         "Cumulative figures run from the start of the record to 31 August 2016."
     )
     inside_a_month = text.summary_caption("1 to 17 September 2016", False, "F-11", "F-4", END)
-    assert inside_a_month.startswith("1 to 17 September 2016, the selected range.")
+    assert inside_a_month.startswith("1 to 17 September 2016, the chosen dates.")
 
 
 def test_daily_view_notes_appear_only_in_the_daily_view():
