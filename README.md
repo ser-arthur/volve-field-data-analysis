@@ -119,7 +119,6 @@ The dashboard has four pages, each with monthly averages or daily values.
 | `volve-walkthrough.ipynb` | The notebook, saved with its charts |
 | `tests/` | Tests for the analysis, the charts and the figures quoted in the text |
 | `docs/evidence-register.md` | Each statement on the dashboard, with its evidence and its test |
-| `app.py` | An earlier version of the dashboard, built with Streamlit |
 
 ## Running it locally
 

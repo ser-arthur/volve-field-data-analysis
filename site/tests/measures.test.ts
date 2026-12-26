@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import type { Volve } from "../src/data";
 import { buildUpSpeed, headline, rateByYear, sameDayPairs, summary, totals } from "../src/measures";
-import { buildUpSentence } from "../src/words";
 
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const data: Volve = read("../src/volve.json");
@@ -52,12 +51,9 @@ describe.each(Object.entries(ranges))("%s matches the analysis package", (_, exp
     checkRows(found, expected.rateByYear, "rateByYear");
   });
 
-  test("build-up speeds and the sentence about them", () => {
+  test("build-up speeds", () => {
     const periods = data.pressure.periods.filter((p) => p.start >= from && p.start <= to);
-    const found = buildUpSpeed(data.pressure, periods).map((s) => ({
-      ...s,
-      sentence: buildUpSentence(s) ?? NaN,
-    }));
+    const found = buildUpSpeed(data.pressure, periods);
     checkRows(byName(found, "well"), byName(expected.buildUpSpeed, "well"), "buildUpSpeed");
   });
 

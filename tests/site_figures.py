@@ -13,7 +13,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from dashboard import text
 from dashboard.export import day, month
 from volve import data, field, pressure, states, wells
 
@@ -80,7 +79,6 @@ def build_up_speeds(days, readings, periods, start, end) -> list[dict]:
             "secondDay": plain(row.day_2_change),
             "thirdDay": plain(row.day_3_change),
             "longest": row.longest_days,
-            "sentence": text.build_up_sentence(row.well, row.periods, row.day_2_change, row.day_3_change),
         }
         for row in speed.itertuples()
     ]

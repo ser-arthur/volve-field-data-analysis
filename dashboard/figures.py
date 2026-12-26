@@ -1,4 +1,4 @@
-"""Plotly figures for the Field Overview page, and the time charts the well pages share with it.
+"""Plotly figures for the whole field, and the time charts the single wells share with it.
 
 Every chart has a single y-axis per panel. Field stops of five days or more are
 shaded on every time chart.

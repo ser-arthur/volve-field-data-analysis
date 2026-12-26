@@ -1,4 +1,4 @@
-# Tests and lint, on top of the dashboard's dependencies.
+# Tests and lint, on top of requirements.txt.
 -r requirements.txt
 pytest==9.2.0
 ruff==0.17.6

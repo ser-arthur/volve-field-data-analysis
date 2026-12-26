@@ -1,7 +1,7 @@
-"""Plotly figures for the Well Diagnostics page.
+"""Plotly figures for single wells, the well comparison and the reservoir pressure.
 
 Production and ratio charts reuse the field charts in dashboard.figures, given a
-well's own series and stops. The charts here are the ones only a well page has.
+well's own series and stops. The charts here are the ones the field has no version of.
 """
 
 from __future__ import annotations
