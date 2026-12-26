@@ -21,14 +21,13 @@
   color-scheme: dark;
   --page: #171614;
   --side: #21201d;
-  --card: #161b22;
-  --card-edge: #30363d;
+  --card: #262420;
+  --card-edge: #3b3832;
   --rule: #3b3934;
   --ink: #edebe8;
   --quiet: #a3a09b;
   --accent: #cf4250;
   --accent-ink: #ee7580;
-  --link: #7fa6d6;
   --heading: "Space Grotesk", sans-serif;
   --number: "Martian Mono", monospace;
 }
@@ -67,7 +66,11 @@ button {
   cursor: pointer;
 }
 a {
-  color: var(--link);
+  color: inherit;
+  text-underline-offset: 3px;
+}
+a:hover {
+  color: var(--ink);
 }
 :focus-visible {
   outline: 2px solid var(--accent-ink);
@@ -346,12 +349,12 @@ td small {
   font-size: 0.9rem;
   text-wrap: pretty;
 }
-.shows,
+.findings,
 .events {
   margin-top: 20px;
   max-width: 82ch;
 }
-.shows p,
+.findings p,
 .events p {
   margin: 0 0 12px;
   text-wrap: pretty;
@@ -360,7 +363,8 @@ td small {
   margin: 20px 0 0;
   padding: 14px 16px;
   border-radius: 8px;
-  background: #1d2733;
+  border: 1px solid var(--card-edge);
+  background: var(--card);
 }
 .loading {
   color: var(--quiet);
@@ -374,14 +378,13 @@ td small {
 /* ---------------------------------------------------------------- headline figures */
 
 .summary {
-  display: grid;
-  grid-template-columns: 3fr 2fr;
-  gap: 0 32px;
   margin-top: 36px;
 }
 section .summary {
-  grid-template-columns: 1fr;
-  margin-top: 16px;
+  margin-top: 14px;
+}
+.group + .group {
+  margin-top: 28px;
 }
 .group h3 {
   margin: 0 0 10px;
@@ -395,10 +398,6 @@ section .summary {
   grid-auto-columns: minmax(0, 1fr);
   gap: 14px;
   margin: 0;
-}
-.summary > .caption,
-.summary > .note {
-  grid-column: 1 / -1;
 }
 .card {
   position: relative;
@@ -415,7 +414,7 @@ section .summary {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  color: #9aa3ad;
+  color: var(--quiet);
   font-size: 0.875rem;
   line-height: 1.35;
 }
@@ -429,7 +428,7 @@ section .summary {
 }
 .card small {
   margin-left: 6px;
-  color: #9aa3ad;
+  color: var(--quiet);
   font:
     400 0.8125rem/1 "Outfit",
     sans-serif;
@@ -545,17 +544,20 @@ section:first-of-type .now:empty::before {
 }
 .plot .mark {
   fill: var(--ink);
+  stroke: var(--page);
+  stroke-width: 5px;
+  paint-order: stroke;
   font:
     400 11.5px "Outfit",
     sans-serif;
 }
 .grid,
 .notch {
-  stroke: #31333f;
+  stroke: #33312c;
 }
 .reference {
   fill: none;
-  stroke: #9ca3af;
+  stroke: var(--quiet);
   stroke-dasharray: 5 5;
 }
 .line {
@@ -564,7 +566,7 @@ section:first-of-type .now:empty::before {
   stroke-linecap: round;
 }
 .cross {
-  stroke: #9ca3af;
+  stroke: var(--quiet);
 }
 .dot {
   stroke: var(--page);
@@ -762,12 +764,6 @@ td small {
   }
   .card dd {
     font-size: 1.65rem;
-  }
-}
-@media (max-width: 1240px) {
-  .summary {
-    grid-template-columns: 1fr;
-    gap: 20px;
   }
 }
 

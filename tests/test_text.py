@@ -14,8 +14,8 @@ START, END = pd.Timestamp("2008-02-12"), pd.Timestamp("2016-09-17")
 def computed_text():
     """Every sentence a text function can build, over the cases the page can reach."""
     found = [
-        text.summary_caption("August 2016", True, "F-12, F-11, F-5", "F-4", pd.Timestamp("2016-08-31")),
-        text.summary_caption("1 to 17 September 2016", False, "F-11", "F-4", END),
+        text.summary_caption("F-12, F-11, F-5", "F-4", True),
+        text.summary_caption("F-11", "F-4", False),
         text.well_caption("F-12", "producer", START, END),
         text.well_caption("F-4", "injector", START, END),
         text.well_outside_range("F-5", "producer", pd.Timestamp("2016-04-20"), pd.Timestamp("2016-08-26")),
@@ -73,13 +73,12 @@ def test_build_up_sentence_says_when_a_well_levels_off_within_a_day():
     assert text.build_up_sentence("F-12", 0, math.nan, math.nan) is None
 
 
-def test_summary_caption_names_the_period_and_the_wells():
-    assert text.summary_caption("August 2016", True, "F-12, F-11, F-5", "F-4", pd.Timestamp("2016-08-31")) == (
-        "August 2016, the last complete month in the chosen dates. Producers: F-12, F-11, F-5. Injectors: F-4. "
-        "Cumulative figures run from the start of the record to 31 August 2016."
+def test_summary_caption_names_the_wells_and_why_the_month_was_chosen():
+    assert text.summary_caption("F-12, F-11, F-5", "F-4", True) == (
+        "Production ended on 17 September 2016, so August is the last full month. Wells producing: F-12, F-11, F-5. "
+        "Wells injecting: F-4."
     )
-    inside_a_month = text.summary_caption("1 to 17 September 2016", False, "F-11", "F-4", END)
-    assert inside_a_month.startswith("1 to 17 September 2016, the chosen dates.")
+    assert text.summary_caption("F-12", "none", False) == "Wells producing: F-12. Wells injecting: none."
 
 
 def test_daily_view_notes_appear_only_in_the_daily_view():

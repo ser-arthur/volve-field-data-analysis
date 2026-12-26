@@ -21,6 +21,8 @@ from dashboard import style, text
 from volve import data, events, field, pressure, states, wells
 
 OUTPUT = Path(__file__).resolve().parents[1] / "site" / "src" / "volve.json"
+# The site's page is a warm black, so its greys are warmer than the ones in style.py.
+GREYS = {"stop_fill": "rgba(163, 160, 155, 0.14)", "reference": "#A3A09B"}
 DECIMALS = {"hours": 5, "wi": 4, "water_cut": 3, "gor": 3, "vrr": 4, "cum_vrr": 4, "cum_oil": 6}
 STATE_CODES = {"full": "f", "partial": "p"}
 
@@ -196,7 +198,7 @@ def tables(days: pd.DataFrame) -> dict:
         "start": day(start),
         "end": day(end),
         "last_complete_month": month(field.rates.last_complete_month(days)),
-        "colours": {name.lower(): value for name, value in vars(style).items() if name.isupper()},
+        "colours": {name.lower(): value for name, value in vars(style).items() if name.isupper()} | GREYS,
         "field": field_tables(days, start, end),
         "wells": well_tables(days, start, end),
         "pressure": pressure_tables(days),

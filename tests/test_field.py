@@ -130,16 +130,30 @@ def test_oil_booked_against_zero_hours_is_left_out_of_the_rate_and_kept_in_the_t
     assert f11["cum_oil"] == pytest.approx(booked)
 
 
+def test_totals_cover_the_selected_range_alone(days):
+    life = field.totals(days, pd.Timestamp("2008-02-12"), pd.Timestamp("2016-09-17"))
+    assert life.oil == pytest.approx(10.037, abs=0.0005)
+    assert life.injected == pytest.approx(30.33, abs=0.005)
+    assert life.vrr == pytest.approx(1.196, abs=0.0005)
+
+    parts = [field.totals(days, pd.Timestamp(f"{y}-01-01"), pd.Timestamp(f"{y}-12-31")) for y in range(2008, 2017)]
+    assert sum(p.oil for p in parts) == pytest.approx(life.oil)
+    assert np.isnan(field.totals(days, pd.Timestamp("2012-08-20"), pd.Timestamp("2012-08-25")).vrr)
+
+
+def test_production_ended_on_17_september_2016(days):
+    assert days.loc[days["oil"] > 0, "date"].max() == pd.Timestamp("2016-09-17")
+    assert field.rates.last_complete_month(days) == pd.Period("2016-08")
+
+
 def test_headline_for_the_full_record_describes_august_2016(days):
     h = field.headline(days, pd.Timestamp("2008-02-12"), pd.Timestamp("2016-09-17"))
     assert h.period == pd.Period("2016-08")
     assert h.oil_rate == pytest.approx(805.0, abs=0.1)
     assert h.water_cut == pytest.approx(80.2, abs=0.05)
     assert h.vrr == pytest.approx(1.05, abs=0.005)
-    assert h.cum_vrr == pytest.approx(1.196, abs=0.0005)
     assert h.producers == ["F-12", "F-11", "F-5"]
     assert h.injectors == ["F-4"]
-    assert h.cum_oil == pytest.approx(10.0285, abs=0.0001)
 
 
 def test_headline_follows_the_selected_range(days):
@@ -148,7 +162,6 @@ def test_headline_follows_the_selected_range(days):
     assert h.oil_rate == pytest.approx(1498.2, abs=0.1)
     assert h.water_cut == pytest.approx(82.9, abs=0.05)
     assert h.vrr == pytest.approx(1.103, abs=0.001)
-    assert h.cum_oil == pytest.approx(7.5608, abs=0.0001)
 
 
 def test_headline_for_a_range_inside_one_month_uses_the_range(days):

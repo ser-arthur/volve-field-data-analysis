@@ -112,14 +112,6 @@ def in_window(series, start, end, monthly):
     return series.loc[start:end]
 
 
-def period_label(h):
-    if h.period is not None:
-        return h.period.strftime("%B %Y")
-    if h.start.month == h.end.month and h.start.year == h.end.year:
-        return f"{h.start.day}–{h.end.day} {h.end.strftime('%B %Y')}"
-    return f"{h.start.strftime('%d %b %Y')} to {h.end.strftime('%d %b %Y')}"
-
-
 def wells_label(names):
     return ", ".join(names) if names else "none"
 
@@ -129,12 +121,9 @@ def in_range(frame, start, end, column="date"):
 
 
 def shows(*paragraphs):
-    """The 'What it shows' text under a chart; empty paragraphs are skipped."""
-    paragraphs = [p for p in paragraphs if p]
-    if paragraphs:
-        st.markdown(f"{text.SHOWS} {paragraphs[0]}")
-        for paragraph in paragraphs[1:]:
-            st.markdown(paragraph)
+    """The findings under a chart; empty paragraphs are skipped."""
+    for paragraph in filter(None, paragraphs):
+        st.markdown(paragraph)
 
 
 # ==========================================
@@ -172,17 +161,23 @@ if page == text.FIELD_PAGE:
 
     st.markdown(text.SUMMARY_HEADING)
     help_text = text.FIELD_CARD_HELP
-    c1, c2, c3, c4, c5 = st.columns(5)
+    whole = (start_date, end_date) == (min_date, max_date)
+    period = f"**{text.FIELD_LIFE if whole else text.CHOSEN_DATES}: {start:%d %b %Y} to {end:%d %b %Y}**"
+    if h.period is not None:
+        totals = field.totals(days, start, end)
+        st.markdown(period)
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Oil produced (million\u00a0Sm³)", f"{totals.oil:.2f}", help=help_text["oil"])
+        c2.metric("Water injected (million\u00a0Sm³)", f"{totals.injected:.2f}", help=help_text["injected"])
+        c3.metric("Voidage replacement ratio", f"{totals.vrr:.2f}", help=help_text["vrr"])
+        period = f"**{text.LAST_FULL_MONTH}: {h.period:%B %Y}**"
+    st.markdown(period)
+    c1, c2, c3 = st.columns(3)
     c1.metric("Oil rate (Sm³/d)", f"{h.oil_rate:,.0f}", help=help_text["oil_rate"])
     c2.metric("Water cut (%)", f"{h.water_cut:.1f}", help=help_text["water_cut"])
-    c3.metric("VRR, surface volumes", f"{h.vrr:.2f}", help=help_text["vrr"])
-    c4.metric("Cumulative VRR", f"{h.cum_vrr:.2f}", help=help_text["cum_vrr"])
-    c5.metric("Cumulative oil (million\u00a0Sm³)", f"{h.cum_oil:.2f}", help=help_text["cum_oil"])
-    st.caption(
-        text.summary_caption(
-            period_label(h), h.period is not None, wells_label(h.producers), wells_label(h.injectors), h.end
-        )
-    )
+    c3.metric("Voidage replacement ratio", f"{h.vrr:.2f}", help=help_text["vrr"])
+    to_the_end = h.period is not None and end_date == max_date
+    st.caption(text.summary_caption(wells_label(h.producers), wells_label(h.injectors), to_the_end))
 
     series = in_window(tables["monthly"] if is_monthly else tables["daily"], start, end, is_monthly)
     stops = tables["stops"]
@@ -340,7 +335,7 @@ elif page == text.WELL_PAGE:
                         )
                     failed_from = well_tables["failed_from"].get(selected_well)
                     failed = text.gauge_failed(failed_from) if failed_from is not None and failed_from <= hi else None
-                    shows(text.WELL_PRESSURE_GENERAL, build_up, failed)
+                    shows(build_up, failed)
 
         with tab2:
             producers = well_tables["roles"][wells.PRODUCER]
@@ -430,12 +425,12 @@ elif page == text.WELL_PAGE:
                 f"{p.well}, from {p.start:%d %b %Y} ({p.days} days)": i
                 for i, p in zip(periods.index, periods.itertuples())
             }
-            preferred = [
-                key for key in labels if key.startswith(("F-14, from 14 Aug 2012", "F-15 D, from 26 Nov 2014"))
-            ]
+            longest = periods.nlargest(2, "days").index
             chosen = []
             if labels:
-                chosen = st.multiselect(text.BUILD_UP_CHOICE, list(labels), default=preferred or list(labels)[:2])
+                chosen = st.multiselect(
+                    text.BUILD_UP_CHOICE, list(labels), default=[key for key, i in labels.items() if i in longest]
+                )
             if chosen:
                 curves = {}
                 for key in chosen:

@@ -16,14 +16,14 @@ import { buildUp, lifeInside, rateByYear } from "./measures";
 import { fixed } from "./scales";
 import { byDay, slice, type Slice, type View } from "./slice";
 
-const SHUT_IN_COLOUR = "#33353b";
+const SHUT_IN_COLOUR = "#383632";
 const DASHES = ["", "2 4", "8 4", "8 4 2 4"];
 
 const wellStops = (data: Volve, life: Life, s: Slice) => ({
   name: "Well shut in 5+ days",
   spans: bandOf(life.stops, s.domain),
   fill: data.colours.stop_fill,
-  swatch: "rgb(100 110 125)",
+  swatch: "#716e69",
 });
 
 const eventsInside = (life: Life, { from, to }: View) =>

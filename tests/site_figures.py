@@ -42,6 +42,10 @@ def rows(frame: pd.DataFrame, names: dict[str, str]) -> list[dict]:
     return [{new: plain(row[old]) for old, new in names.items()} for _, row in frame.iterrows()]
 
 
+def totals(days, start, end) -> dict:
+    return {name: plain(value) for name, value in vars(field.totals(days, start, end)).items()}
+
+
 def headline(days, start, end) -> dict:
     h = field.headline(days, start, end)
     return {
@@ -51,8 +55,6 @@ def headline(days, start, end) -> dict:
         "oilRate": plain(h.oil_rate),
         "waterCut": plain(h.water_cut),
         "vrr": plain(h.vrr),
-        "cumulativeVrr": plain(h.cum_vrr),
-        "cumulativeOil": plain(h.cum_oil),
         "producers": h.producers,
         "injectors": h.injectors,
     }
@@ -110,6 +112,7 @@ def build(days: pd.DataFrame) -> dict:
         expected[name] = {
             "from": day(start),
             "to": day(end),
+            "totals": totals(days, start, end),
             "headline": headline(days, start, end),
             "summaries": summaries(days, start, end),
             "rateByYear": rows(rates, {n: n for n in ("well", "year", "rate", "oil", "hours")}),

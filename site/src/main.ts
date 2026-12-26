@@ -29,7 +29,7 @@ function start(data: Volve): void {
   const resolution = find(".resolution");
   const defaults: State = {
     page: "field",
-    life: data.wells.findIndex((life) => life.label === "F-14"),
+    life: 0,
     from: data.start,
     to: data.end,
     daily: false,
