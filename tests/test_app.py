@@ -9,7 +9,7 @@ from dashboard import text
 from volve import events
 
 ROOT = Path(__file__).resolve().parents[1]
-CUM_OIL = "Cumulative oil (million\u00a0Sm³)"
+OIL = "Oil produced (million\u00a0Sm³)"
 
 
 @pytest.fixture
@@ -26,17 +26,18 @@ def metrics(test):
 
 
 def test_field_overview_cards_for_the_full_record(app):
-    assert metrics(app) == {
-        "Oil rate (Sm³/d)": "805",
-        "Water cut (%)": "80.2",
-        "VRR, surface volumes": "1.05",
-        "Cumulative VRR": "1.20",
-        CUM_OIL: "10.03",
-    }
-    caption = " ".join(c.value for c in app.caption)
-    assert "August 2016" in caption
-    assert "Producers: F-12, F-11, F-5" in caption
-    assert "to 31 August 2016" in caption
+    assert [(m.label, m.value) for m in app.metric] == [
+        (OIL, "10.04"),
+        ("Water injected (million\u00a0Sm³)", "30.33"),
+        ("Voidage replacement ratio", "1.20"),
+        ("Oil rate (Sm³/d)", "805"),
+        ("Water cut (%)", "80.2"),
+        ("Voidage replacement ratio", "1.05"),
+    ]
+    body = [m.value for m in app.markdown]
+    assert "**Field life: 12 Feb 2008 to 17 Sep 2016**" in body
+    assert "**Last full month: August 2016**" in body
+    assert text.summary_caption("F-12, F-11, F-5", "F-4", True) in [c.value for c in app.caption]
 
 
 def test_field_overview_draws_five_sections_of_charts(app):
@@ -63,8 +64,10 @@ def test_cards_follow_the_date_range(app):
     assert not app.exception
     assert metrics(app)["Oil rate (Sm³/d)"] == "1,498"
     assert metrics(app)["Water cut (%)"] == "82.9"
-    assert metrics(app)[CUM_OIL] == "7.56"
-    assert "December 2012" in " ".join(c.value for c in app.caption)
+    assert metrics(app)[OIL] == "0.57"
+    body = [m.value for m in app.markdown]
+    assert "**Chosen dates: 01 Jan 2012 to 31 Dec 2012**" in body
+    assert "**Last full month: December 2012**" in body
 
 
 def _well_page(app):
@@ -155,18 +158,19 @@ def test_sidebar_credits_the_data(app):
 
 
 def test_every_card_carries_a_definition(app):
-    assert [m.help for m in app.metric] == list(text.FIELD_CARD_HELP.values())
+    assert {m.help for m in app.metric} == set(text.FIELD_CARD_HELP.values())
     page = _well_page(app)
     assert [m.help for m in page.metric] == [text.WELL_CARD_HELP[m.label.split(" (")[0]] for m in page.metric]
 
 
 def test_each_field_section_says_what_is_plotted_and_what_it_shows(app):
-    shows = [m.value for m in app.markdown if m.value.startswith(text.SHOWS)]
-    assert len(shows) == 5
     captions = [c.value for c in app.caption]
     for plotted in [text.field_production_plotted(True), text.voidage_plotted(True), text.phase_plotted(True)]:
         assert plotted in captions
-    assert text.PHASE_MAY_2008 in [m.value for m in app.markdown]
+    body = [m.value for m in app.markdown]
+    for shows in [text.FIELD_PRODUCTION_SHOWS, text.VOIDAGE_SHOWS, text.PHASE_SHOWS, text.PHASE_MAY_2008]:
+        assert shows in body
+    assert text.EFFICIENCY_SHOWS in body and text.RATE_CUMULATIVE_SHOWS in body
 
 
 def test_f12_page_carries_its_events_and_its_gauge_record(app):

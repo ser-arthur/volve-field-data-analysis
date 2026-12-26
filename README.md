@@ -53,7 +53,7 @@ The checks found three problems that would mislead anyone using the file as it i
 - **F-12's water on 24 and 25 May 2008 can't be right.** The file gives 8,020 Sm³ for each day, against under 30 on the three days either side, while the well's valve opening and the pressure at the top of the well barely changed. The dashboard shows the volumes as reported and marks them as suspect.
 - **For 63 of the 98 months from July 2008 to August 2016, each well's gas looks calculated.** In those months the wells report the same gas-oil ratio, the volume of gas produced with each unit of oil. On 15 June 2015, for example, five wells agreed to within 0.01%. Wells measured separately wouldn't agree that closely, which points to each well's gas having been worked out from one ratio for the whole field. It can't be used to compare the wells.
 
-## What the data shows
+## Findings
 
 ### Production
 
@@ -91,7 +91,7 @@ F-14's readings rose from 256–271 bar in 2008 and 2009 to 291–303 bar from A
 
 The speed of the climb gives a sense of how easily fluid moves through the rock near a well. F-12 and F-14 level off within about a day. When F-15 D was closed in November 2014, its pressure went from 243 bar on the first full day to 306 on the 36th, and was still rising.
 
-### What the file can't settle
+### Open questions
 
 - **Whether injection replaced the full volume taken out.** Oil takes up more space underground than at the surface, by a factor the file doesn't give. The factor runs [from about 1 to nearly 3](https://petrowiki.spe.org/Oil_formation_volume_factor) for different oils. If Volve's was above 1.496, less went in than came out.
 - **Whether the pressure ever fell far enough for gas to come out of the oil underground.** The field produced between 137 and 169 Sm³ of gas per Sm³ of oil throughout, which is consistent with the pressure staying high enough. The file doesn't give the pressure at which gas would start to form.
@@ -104,7 +104,7 @@ The dashboard has four pages, each with monthly averages or daily values.
 |---|---|
 | Field Overview | Production, voidage replacement, water cut and gas-oil ratio, oil per unit of water injected, and the decline of each producer |
 | Well Diagnostics | One well at a time: production with its stops and known events, water cut, and downhole pressure |
-| Well Comparison | The producers side by side: oil rate, water cut, total oil, time on stream, and what each well was doing every day |
+| Well Comparison | The producers side by side: total oil, time on stream, oil rate, water cut, and the days each well was on stream |
 | Reservoir Pressure | Pressure in closed wells: over time, after each closure, and between wells closed on the same day |
 
 ![Three dashboard pages on a phone: field production, one well's water cut, and pressure after closing](docs/images/dashboard-phone.png)

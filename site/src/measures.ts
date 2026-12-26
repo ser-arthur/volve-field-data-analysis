@@ -31,6 +31,19 @@ export const lifeInside = (life: Life, from: number, to: number): [number, numbe
   return first <= last ? [first, last] : null;
 };
 
+export interface Totals {
+  oil: number;
+  injected: number;
+  vrr: number;
+}
+
+/** Oil and injected water over the range, in million Sm³, and water injected per Sm³ of oil and water produced. */
+export function totals(data: Volve, from: number, to: number): Totals {
+  const sum = (column: string) => total(data.field.daily, column, from, to);
+  const [oil, injected] = [sum("oil"), sum("wi")];
+  return { oil: oil / 1e6, injected: injected / 1e6, vrr: ratio(injected, oil + sum("water")) };
+}
+
 export interface Headline {
   from: number;
   to: number;
@@ -38,8 +51,6 @@ export interface Headline {
   oilRate: number;
   waterCut: number;
   vrr: number;
-  cumulativeVrr: number;
-  cumulativeOil: number;
   producers: string[];
   injectors: string[];
 }
@@ -52,9 +63,8 @@ export function headline(data: Volve, from: number, to: number): Headline {
   if (month !== null) [from, to] = [monthStart(month), monthEnd(month)];
 
   const daily = data.field.daily;
-  const sum = (column: string, since = from) => total(daily, column, since, to);
+  const sum = (column: string) => total(daily, column, from, to);
   const liquid = sum("oil") + sum("water");
-  const oilToDate = sum("oil", data.start);
   const active = (role: Life["role"]) =>
     data.wells.filter((life) => life.role === role && wasActive(life, from, to)).map((life) => life.well);
   return {
@@ -64,8 +74,6 @@ export function headline(data: Volve, from: number, to: number): Headline {
     oilRate: sum("oil") / (to - from + 1),
     waterCut: 100 * ratio(sum("water"), liquid),
     vrr: ratio(sum("wi"), liquid),
-    cumulativeVrr: sum("wi", data.start) / (oilToDate + sum("water", data.start)),
-    cumulativeOil: oilToDate / 1e6,
     producers: active("producer"),
     injectors: active("injector"),
   };

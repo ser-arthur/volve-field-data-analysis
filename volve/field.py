@@ -226,6 +226,24 @@ def well_rate_vs_cumulative(days: pd.DataFrame) -> pd.DataFrame:
 
 
 @dataclass
+class Totals:
+    oil: float
+    injected: float
+    vrr: float
+
+
+def totals(days: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> Totals:
+    """Oil and injected water over the range, in million Sm³, and water injected per Sm³ of oil and water produced."""
+    volumes = days.loc[days["date"].between(start, end), VOLUMES].sum()
+    liquid = volumes["oil"] + volumes["water"]
+    return Totals(
+        oil=volumes["oil"] / 1e6,
+        injected=volumes["wi"] / 1e6,
+        vrr=volumes["wi"] / liquid if liquid else np.nan,
+    )
+
+
+@dataclass
 class Headline:
     start: pd.Timestamp
     end: pd.Timestamp
@@ -233,8 +251,6 @@ class Headline:
     oil_rate: float
     water_cut: float
     vrr: float
-    cum_vrr: float
-    cum_oil: float
     producers: list[str] = dataclass_field(default_factory=list)
     injectors: list[str] = dataclass_field(default_factory=list)
 
@@ -256,7 +272,6 @@ def headline(days: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> Head
     totals = window[VOLUMES].sum()
     span = (end - start).days + 1
     liquid = totals["oil"] + totals["water"]
-    to_date = present[present["date"] <= end][["oil", "water", "wi"]].sum()
     wells = active_wells(days, start, end)
     return Headline(
         start=start,
@@ -265,8 +280,6 @@ def headline(days: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> Head
         oil_rate=totals["oil"] / span,
         water_cut=100 * totals["water"] / liquid if liquid else np.nan,
         vrr=totals["wi"] / liquid if liquid else np.nan,
-        cum_vrr=to_date["wi"] / (to_date["oil"] + to_date["water"]),
-        cum_oil=to_date["oil"] / 1e6,
         producers=wells["producers"],
         injectors=wells["injectors"],
     )

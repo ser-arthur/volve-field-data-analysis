@@ -478,26 +478,27 @@ export class Chart {
     });
     const lines = ends.length;
     const height = lines ? lines * 15 + 12 : 0;
-    const draw = (top: number, bottom: number) =>
-      placed
-        .map(({ mark, centre, line }) => {
-          const px = x(mark.x);
-          const text = top + (lines - line) * 15 - 4;
-          const tip = top + height;
-          const label = `<text class="mark" x="${n(centre)}" y="${n(text)}" text-anchor="middle" fill="${mark.colour}">${mark.label}</text>`;
-          const stem = line
-            ? `<path stroke="${mark.colour}" opacity=".45" d="M${n(px)} ${n(text + 4)}V${n(tip - 10)}"/>`
-            : "";
-          if (mark.symbol === "line") {
-            return `${label}<path class="reference" d="M${n(px)} ${n(text + 4)}V${n(bottom)}"/>`;
-          }
-          const shape =
-            mark.symbol === "triangle"
-              ? `M${n(px - 5)} ${n(tip - 10)}h10l-5 8Z`
-              : `M${n(px)} ${n(tip - 11)}l5 5l-5 5l-5 -5Z`;
-          return `${label}${stem}<path fill="${mark.colour}" d="${shape}"/>`;
-        })
-        .join("");
+    const draw = (top: number, bottom: number) => {
+      const baseline = (line: number) => top + (lines - line) * 15 - 4;
+      const tip = top + height;
+      const symbols = placed.map(({ mark, line }) => {
+        const px = x(mark.x);
+        const stem = `M${n(px)} ${n(baseline(line) + 4)}V`;
+        if (mark.symbol === "line") return `<path class="reference" d="${stem}${n(bottom)}"/>`;
+        const shape =
+          mark.symbol === "triangle"
+            ? `M${n(px - 5)} ${n(tip - 10)}h10l-5 8Z`
+            : `M${n(px)} ${n(tip - 11)}l5 5l-5 5l-5 -5Z`;
+        const lead = line ? `<path stroke="${mark.colour}" opacity=".45" d="${stem}${n(tip - 10)}"/>` : "";
+        return `${lead}<path fill="${mark.colour}" d="${shape}"/>`;
+      });
+      // Drawn last, so that a label covers the stems that pass behind it.
+      const labels = placed.map(
+        ({ mark, centre, line }) =>
+          `<text class="mark" x="${n(centre)}" y="${n(baseline(line))}" text-anchor="middle">${mark.label}</text>`,
+      );
+      return [...symbols, ...labels].join("");
+    };
     return { height, draw };
   }
 

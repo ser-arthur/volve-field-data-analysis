@@ -2,6 +2,11 @@
  "the whole record": {
   "from": 13921,
   "to": 17061,
+  "totals": {
+   "oil": 10.037081,
+   "injected": 30.330133,
+   "vrr": 1.196188
+  },
   "headline": {
    "from": 17014,
    "to": 17044,
@@ -9,8 +14,6 @@
    "oilRate": 804.989032,
    "waterCut": 80.198777,
    "vrr": 1.050442,
-   "cumulativeVrr": 1.196388,
-   "cumulativeOil": 10.028471,
    "producers": [
     "F-12",
     "F-11",
@@ -394,6 +397,11 @@
  "one year": {
   "from": 15340,
   "to": 15705,
+  "totals": {
+   "oil": 0.574206,
+   "injected": 2.975214,
+   "vrr": 1.108579
+  },
   "headline": {
    "from": 15675,
    "to": 15705,
@@ -401,8 +409,6 @@
    "oilRate": 1498.17871,
    "waterCut": 82.90219,
    "vrr": 1.102568,
-   "cumulativeVrr": 1.270826,
-   "cumulativeOil": 7.560841,
    "producers": [
     "F-12",
     "F-14"
@@ -477,6 +483,11 @@
  "months cut short at both ends": {
   "from": 16504,
   "to": 16759,
+  "totals": {
+   "oil": 0.612789,
+   "injected": 2.291384,
+   "vrr": 1.122392
+  },
   "headline": {
    "from": 16709,
    "to": 16739,
@@ -484,8 +495,6 @@
    "oilRate": 1860.674194,
    "waterCut": 76.824451,
    "vrr": 1.085775,
-   "cumulativeVrr": 1.206939,
-   "cumulativeOil": 9.603425,
    "producers": [
     "F-12",
     "F-14",
@@ -673,6 +682,11 @@
  "before injection started": {
   "from": 13921,
   "to": 13979,
+  "totals": {
+   "oil": 0.163194,
+   "injected": 0.0,
+   "vrr": 0.0
+  },
   "headline": {
    "from": 13939,
    "to": 13969,
@@ -680,8 +694,6 @@
    "oilRate": 2689.072903,
    "waterCut": 0.032882,
    "vrr": 0.0,
-   "cumulativeVrr": 0.0,
-   "cumulativeOil": 0.132452,
    "producers": [
     "F-12"
    ],
@@ -718,6 +730,11 @@
  "inside a field stop": {
   "from": 15572,
   "to": 15603,
+  "totals": {
+   "oil": 0.0,
+   "injected": 0.002629,
+   "vrr": null
+  },
   "headline": {
    "from": 15572,
    "to": 15603,
@@ -725,8 +742,6 @@
    "oilRate": 0.0,
    "waterCut": null,
    "vrr": null,
-   "cumulativeVrr": 1.281154,
-   "cumulativeOil": 7.404222,
    "producers": [],
    "injectors": [
     "F-4",
@@ -791,6 +806,11 @@
  "the change of role on F-5": {
   "from": 16861,
   "to": 16982,
+  "totals": {
+   "oil": 0.149802,
+   "injected": 1.047878,
+   "vrr": 1.053745
+  },
   "headline": {
    "from": 16953,
    "to": 16982,
@@ -798,8 +818,6 @@
    "oilRate": 1188.644667,
    "waterCut": 85.024338,
    "vrr": 1.08049,
-   "cumulativeVrr": 1.1978,
-   "cumulativeOil": 9.972457,
    "producers": [
     "F-12",
     "F-14",
@@ -938,6 +956,11 @@
  "the last 17 days": {
   "from": 17045,
   "to": 17061,
+  "totals": {
+   "oil": 0.008609,
+   "injected": 0.061201,
+   "vrr": 1.104933
+  },
   "headline": {
    "from": 17045,
    "to": 17061,
@@ -945,8 +968,6 @@
    "oilRate": 506.422353,
    "waterCut": 84.456757,
    "vrr": 1.104933,
-   "cumulativeVrr": 1.196188,
-   "cumulativeOil": 10.037081,
    "producers": [
     "F-11"
    ],
@@ -991,6 +1012,11 @@
  "one day": {
   "from": 16601,
   "to": 16601,
+  "totals": {
+   "oil": 0.002826,
+   "injected": 0.008859,
+   "vrr": 1.024625
+  },
   "headline": {
    "from": 16601,
    "to": 16601,
@@ -998,8 +1024,6 @@
    "oilRate": 2826.02,
    "waterCut": 67.314361,
    "vrr": 1.024625,
-   "cumulativeVrr": 1.211112,
-   "cumulativeOil": 9.308177,
    "producers": [
     "F-12",
     "F-14",

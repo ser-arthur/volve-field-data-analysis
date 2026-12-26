@@ -3,7 +3,7 @@ import type { Life, Volve } from "./data";
 import { longDay, longMonth, shortDay, shortMonth, monthOf } from "./dates";
 import * as field from "./fieldCharts";
 import * as well from "./wellCharts";
-import { buildUpSpeed, headline, lifeInside, sameDayPairs, summary, type Summary } from "./measures";
+import { buildUpSpeed, headline, lifeInside, sameDayPairs, summary, totals, type Summary } from "./measures";
 import { fixed } from "./scales";
 import type { View } from "./slice";
 import { buildUpSentence, list, markdown, wellNames } from "./words";
@@ -50,19 +50,20 @@ const note = (text: () => string | null): Part => block("p", "note", () => maybe
 const maybe = (text: string | null, format: (text: string) => string) =>
   text === null ? null : format(text);
 
-function paragraphs(label: () => string, texts: (() => string | null)[]): Part {
-  return block("div", "shows", () => {
+/** The findings under a chart. */
+function findings(...texts: (() => string | null)[]): Part {
+  return block("div", "findings", () => {
     const found = texts.map((text) => text()).filter((text): text is string => text !== null);
-    if (!found.length) return null;
-    return found.map((text, i) => `<p>${markdown(i ? text : `${label()} ${text}`)}</p>`).join("");
+    return found.length ? found.map((text) => `<p>${markdown(text)}</p>`).join("") : null;
   });
 }
 
-/** What a chart shows. The text is about the whole record, and says so when the chart covers less. */
-function shows(context: Context, ...texts: (() => string | null)[]): Part {
-  const { start, end, text } = context.data;
-  const whole = () => context.view.from === start && context.view.to === end;
-  return paragraphs(() => (whole() ? text.shows : text.shows_whole), texts);
+const wholeRecord = ({ data, view }: Context) => view.from === data.start && view.to === data.end;
+
+/** Findings about the whole record, which say so when the chart covers less. */
+function fixedFindings(context: Context, ...texts: string[]): Part {
+  const scope = caption(() => (wholeRecord(context) ? null : context.data.text.whole_record));
+  return stack(scope, findings(...texts.map((text) => () => text)));
 }
 
 /** A chart, hidden when there is nothing to draw. */
@@ -90,12 +91,37 @@ const section = (...parts: Part[]) => group("section", "", parts);
 const halves = (...parts: Part[]) => group("div", "halves", parts);
 const stack = (...parts: Part[]) => group("div", "", parts);
 
+/** Parts that are hidden, and left as they are, while `shown` is false. */
+function when(shown: () => boolean, ...parts: Part[]): Part {
+  const { element, update } = stack(...parts);
+  return {
+    element,
+    update: () => {
+      element.hidden = !shown();
+      if (!element.hidden) update();
+    },
+  };
+}
+
 interface Card {
   label: string;
   value: string;
   unit?: string;
   help: string;
 }
+
+/** A volume given in million Sm³, written in Sm³ when two decimals would round it away. */
+const volume = (million: number) =>
+  million > 0 && million < 0.01
+    ? { value: fixed(million * 1e6), unit: "Sm³" }
+    : { value: fixed(million, 2), unit: "million Sm³" };
+
+/** Headline figures under the dates they cover. */
+const cards = (period: string, figures: Card[]) =>
+  `<div class="group"><h3>${period}</h3><dl>${figures.map(card).join("")}</dl></div>`;
+
+const days = (from: number, to: number) =>
+  from === to ? shortDay(from) : `${shortDay(from)} to ${shortDay(to)}`;
 
 const card = ({ label, value, unit = "", help }: Card) => `
   <div class="card">
@@ -120,63 +146,67 @@ function fieldPage(context: Context): Part[] {
   const by = (name: string) => () => byResolution(context, text[name]);
   const draw = (spec: (data: Volve, view: View) => Spec) => chart(context, () => spec(data, context.view));
 
-  const cards = block("div", "summary", () => {
-    const h = headline(data, context.view.from, context.view.to);
-    const period = h.month === null ? `${shortDay(h.from)} to ${shortDay(h.to)}` : longMonth(h.month);
+  /** Totals for the dates, then the last full month in them. Dates without a full month get rates alone. */
+  const figures = block("div", "summary", () => {
+    const { from, to } = context.view;
     const help = text.field_cards;
+    const vrr = (value: number) => ({
+      label: "Voidage replacement ratio",
+      value: fixed(value, 2),
+      help: help.vrr,
+    });
+    const all = totals(data, from, to);
+    const last = headline(data, from, to);
+    const period = `${wholeRecord(context) ? text.field_life : text.chosen_dates}: ${days(from, to)}`;
+    const rates = [
+      { label: "Oil rate", value: fixed(last.oilRate), unit: "Sm³/d", help: help.oil_rate },
+      { label: "Water cut", value: fixed(last.waterCut, 1), unit: "%", help: help.water_cut },
+      vrr(last.vrr),
+    ];
+    const wells = `Wells producing: ${list(last.producers)}. Wells injecting: ${list(last.injectors)}.`;
+    if (last.month === null) return `${cards(period, rates)}<p class="caption">${wellNames(wells)}</p>`;
+    const volumes = [
+      { label: "Oil produced", ...volume(all.oil), help: help.oil },
+      { label: "Water injected", ...volume(all.injected), help: help.injected },
+      vrr(all.vrr),
+    ];
     return `
-      <div class="group"><h3>${period}</h3><dl>
-        ${card({ label: "Oil rate", value: fixed(h.oilRate), unit: "Sm³/d", help: help.oil_rate })}
-        ${card({ label: "Water cut", value: fixed(h.waterCut, 1), unit: "%", help: help.water_cut })}
-        ${card({ label: "Voidage replacement ratio", value: fixed(h.vrr, 2), help: help.vrr })}
-      </dl></div>
-      <div class="group"><h3>Since production began</h3><dl>
-        ${card({ label: "Oil produced", value: fixed(h.cumulativeOil, 2), unit: "million Sm³", help: help.cum_oil })}
-        ${card({ label: "Voidage replacement ratio", value: fixed(h.cumulativeVrr, 2), help: help.cum_vrr })}
-      </dl></div>
-      <p class="caption">${h.month === null ? "" : `${period} is the last complete month in the chosen dates. `}${wellNames(`Producing wells: ${list(h.producers)}. Injecting: ${list(h.injectors)}.`)}</p>`;
+      ${cards(period, volumes)}
+      ${cards(`${text.last_full_month}: ${longMonth(last.month)}`, rates)}
+      <p class="caption">${to === data.end ? `${text.production_ended} ` : ""}${wellNames(wells)}</p>`;
   });
 
   return [
-    cards,
+    figures,
     section(
       heading("1. Production"),
       caption(by("field_production")),
       draw(field.production),
-      shows(context, () => text.field_production_shows),
+      fixedFindings(context, text.field_production_shows),
     ),
     section(
       heading("2. Voidage Replacement"),
       caption(by("voidage")),
       draw(field.voidage),
-      shows(
-        context,
-        () => text.voidage_shows,
-        () => text.voidage_limit,
-      ),
+      fixedFindings(context, text.voidage_shows, text.voidage_limit),
     ),
     section(
       heading("3. Water Cut and Gas-Oil Ratio"),
       caption(by("phase")),
       draw(field.phase),
-      shows(
-        context,
-        () => text.phase_shows,
-        () => text.phase_allocation,
-        () => text.phase_may_2008,
-      ),
+      fixedFindings(context, text.phase_shows, text.phase_allocation, text.phase_may_2008),
     ),
     section(
       heading("4. Injection Efficiency"),
       caption(() => text.efficiency_plotted),
       halves(draw(field.injectedAgainstOil), draw(field.efficiencyByYear)),
-      shows(context, () => text.efficiency_shows),
+      fixedFindings(context, text.efficiency_shows),
     ),
     section(
       heading("5. Oil Rate Against Cumulative Oil"),
       caption(() => text.rate_cumulative_plotted),
       draw(field.rateAgainstCumulative),
-      shows(context, () => text.rate_cumulative_shows),
+      fixedFindings(context, text.rate_cumulative_shows),
     ),
   ];
 }
@@ -216,22 +246,13 @@ function wellsPage(context: Context): Part[] {
     return { ...context.view, from, to };
   };
 
-  const cards = block("div", "summary", () => {
+  const figures = block("div", "summary", () => {
     const found = summary(life, context.view.from, context.view.to);
     return found ? wellCards(context, found) : `<p class="note">${wellNames(text.outside[life.label])}</p>`;
   });
-  const top = [wellPicker(context), section(heading(life.well), cards)];
+  const top = [wellPicker(context), section(heading(life.well), figures)];
 
-  const whenInside = (parts: Part[]): Part => {
-    const all = stack(...parts);
-    return {
-      element: all.element,
-      update: () => {
-        all.element.hidden = inside() === null;
-        if (!all.element.hidden) all.update();
-      },
-    };
-  };
+  const alive = () => inside() !== null;
 
   if (!producer) {
     const injection = section(
@@ -239,7 +260,7 @@ function wellsPage(context: Context): Part[] {
       caption(() => byResolution(context, text.injection)),
       chart(context, () => well.injection(data, life, view())),
     );
-    return [...top, whenInside([injection])];
+    return [...top, when(alive, injection)];
   }
 
   const events = block("div", "events", () => {
@@ -265,7 +286,8 @@ function wellsPage(context: Context): Part[] {
 
   return [
     ...top,
-    whenInside([
+    when(
+      alive,
       section(
         heading("1. Production"),
         caption(() => byResolution(context, text.well_production[life.well])),
@@ -287,32 +309,27 @@ function wellsPage(context: Context): Part[] {
         caption(() => (pressure() ? text.well_pressure_plotted : null)),
         note(() => (pressure() ? null : text.no_gauge[life.well])),
         chart(context, pressure),
-        paragraphs(
-          () => text.shows,
-          [
-            () => pressure() && text.well_pressure_general,
-            () => pressure() && buildUp(),
-            () => pressure() && failed(),
-          ],
-        ),
+        when(() => pressure() !== null, findings(buildUp, failed)),
       ),
-    ]),
+    ),
   ];
 }
 
 function wellCards({ data, life }: Context, s: Summary): string {
   const producer = life.role === "producer";
-  const [volume, rate] = producer
+  const [fluid, rate] = producer
     ? ["Oil produced", "Oil rate while flowing"]
     : ["Water injected", "Injection rate while injecting"];
   const help = data.text.well_cards;
-  return `
-    <div class="group"><dl>
-      ${card({ label: volume, value: fixed(s.volume, 2), unit: "million Sm³", help: help[volume] })}
-      ${card({ label: "Uptime", value: fixed(s.uptime, 1), unit: "%", help: help.Uptime })}
-      ${card({ label: rate, value: fixed(s.rate), unit: "Sm³/d", help: help[rate] })}
-    </dl></div>
-    <p class="caption">${shortDay(s.from)} to ${shortDay(s.to)}, the part of ${wellNames(life.well)}'s life as ${producer ? "a producer" : "an injector"} inside the chosen dates.</p>`;
+  const wholeLife = s.from === life.start && s.to === Math.min(life.end, data.end);
+  const period = wholeLife
+    ? `Life as ${producer ? "a producer" : "an injector"}`
+    : "Life inside the chosen dates";
+  return cards(`${period}: ${days(s.from, s.to)}`, [
+    { label: fluid, ...volume(s.volume), help: help[fluid] },
+    { label: "Uptime", value: fixed(s.uptime, 1), unit: "%", help: help.Uptime },
+    { label: rate, value: fixed(s.rate), unit: "Sm³/d", help: help[rate] },
+  ]);
 }
 
 // ------------------------------------------------------------------ well comparison
@@ -343,18 +360,7 @@ function comparePage(context: Context): Part[] {
 
   return [
     section(
-      heading("1. Oil Rate by Well"),
-      caption(() => byResolution(context, text.comparison_rate)),
-      draw(well.oilByWell),
-      shows(context, () => text.comparison_shows),
-    ),
-    section(
-      heading("2. Water Cut by Well"),
-      caption(() => byResolution(context, text.comparison_cut)),
-      draw(well.cutByWell),
-    ),
-    section(
-      heading("3. Well Rankings"),
+      heading("1. Oil Produced and Uptime"),
       caption(() => text.rankings_plotted),
       halves(
         bars("Oil produced (million Sm³)", (s) => s.volume, 2),
@@ -362,11 +368,22 @@ function comparePage(context: Context): Part[] {
       ),
     ),
     section(
+      heading("2. Oil Rate by Well"),
+      caption(() => byResolution(context, text.comparison_rate)),
+      draw(well.oilByWell),
+      fixedFindings(context, text.comparison_shows),
+    ),
+    section(
+      heading("3. Water Cut by Well"),
+      caption(() => byResolution(context, text.comparison_cut)),
+      draw(well.cutByWell),
+    ),
+    section(
       heading("4. Oil Rate While Flowing, by Year"),
       caption(() => (rates() ? text.rate_by_year_plotted : null)),
       note(() => (rates() ? null : text.no_flow)),
       chart(context, rates),
-      shows(context, () => text.rate_by_year_shows),
+      fixedFindings(context, text.rate_by_year_shows),
     ),
     section(
       heading("5. Activity by Well"),
@@ -378,8 +395,8 @@ function comparePage(context: Context): Part[] {
 
 // ------------------------------------------------------------------ reservoir pressure
 
-/** Shut-in periods on show, kept while a visitor moves between pages. */
-const chosen = new Set(["F-14, from 14 Aug 2012 (32 days)", "F-15 D, from 26 Nov 2014 (36 days)"]);
+/** The shut-in periods a visitor picked, kept while they move between pages. */
+let chosen: Set<string> | null = null;
 
 function periodPicker(
   context: Context,
@@ -392,8 +409,10 @@ function periodPicker(
     );
   const periods = () => {
     const found = available();
-    const picked = found.filter((p) => chosen.has(well.periodName(p)));
-    return picked.length || chosen.size === 0 ? picked : found.slice(0, 2);
+    const picked = found.filter((p) => chosen?.has(well.periodName(p)));
+    if (picked.length || chosen?.size === 0) return picked;
+    const longest = [...found].sort((a, b) => b.end - b.start - (a.end - a.start)).slice(0, 2);
+    return found.filter((p) => longest.includes(p));
   };
   const part = block("div", "periods", () => {
     const all = available();
@@ -415,20 +434,18 @@ function periodPicker(
       <select aria-label="Add a shut-in period"><option value="">Add a shut-in period</option>${groups.join("")}</select>
       ${shown.map((p) => `<button type="button" class="chip" data-period="${well.periodName(p)}" aria-label="Remove ${well.periodName(p)}" style="${colour(p.well)}">${well.periodName(p)}<span aria-hidden="true">×</span></button>`).join("")}`;
   });
-  const choose = (edit: () => void) => {
-    const current = periods().map(well.periodName);
-    chosen.clear();
-    current.forEach((name) => chosen.add(name));
-    edit();
+  const choose = (edit: (names: Set<string>) => void) => {
+    chosen = new Set(periods().map(well.periodName));
+    edit(chosen);
     changed();
   };
   part.element.addEventListener("change", (event) => {
     const { value } = event.target as HTMLSelectElement;
-    if (value) choose(() => chosen.add(value));
+    if (value) choose((names) => names.add(value));
   });
   part.element.addEventListener("click", (event) => {
     const name = (event.target as HTMLElement).closest<HTMLElement>("[data-period]")?.dataset.period;
-    if (name) choose(() => chosen.delete(name));
+    if (name) choose((names) => names.delete(name));
   });
   return { part, periods };
 }
@@ -458,7 +475,7 @@ function pressurePage(context: Context): Part[] {
     const rows = speeds();
     if (!rows.length) return null;
     return table(
-      ["Well", "Periods", "Rise, day 1 to 2 (bar)", "Rise, day 2 to 3 (bar)", "Longest (days)"],
+      ["Well", "Periods", "Rise, day 1 to 2 (bar)", "Rise, day 2 to 3 (bar)", "Readings up to day"],
       rows.map((r) => [
         wellNames(r.well),
         String(r.periods),
@@ -476,7 +493,7 @@ function pressurePage(context: Context): Part[] {
       return a === b ? a : `${a} to ${b}`;
     };
     return table(
-      ["Wells", "Shared days", "Median difference (bar)", "Largest difference (bar)"],
+      ["Wells", "Shared days", "Median difference (bar)", "Largest, either way (bar)"],
       rows.map((r) => [
         `${wellNames(`${r.a} minus ${r.b}`)}<small>${dates(r.first, r.last)}</small>`,
         String(r.days),
@@ -492,7 +509,7 @@ function pressurePage(context: Context): Part[] {
       caption(() => (readings() ? text.shut_in_plotted : null)),
       note(() => (readings() ? null : text.no_shut_in)),
       chart(context, readings),
-      shows(context, () => (readings() ? text.shut_in_shows : null)),
+      when(() => readings() !== null, fixedFindings(context, text.shut_in_shows)),
     ),
     section(
       heading("2. Build-Up After Shutting In"),
@@ -501,7 +518,7 @@ function pressurePage(context: Context): Part[] {
       picker.part,
       curves,
       speedTable,
-      shows(context, () => (speeds().length ? text.build_up_shows : null)),
+      when(() => speeds().length > 0, fixedFindings(context, text.build_up_shows)),
     ),
     section(
       heading("3. Same-Day Shut-In Readings"),
@@ -509,7 +526,7 @@ function pressurePage(context: Context): Part[] {
       note(() => (pairs().length ? null : text.no_same_day)),
       chart(context, () => well.sameDay(data, context.view)),
       pairTable,
-      shows(context, () => (pairs().length ? text.same_day_shows : null)),
+      when(() => pairs().length > 0, fixedFindings(context, text.same_day_shows)),
     ),
   ];
 }

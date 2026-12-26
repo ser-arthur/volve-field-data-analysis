@@ -8,7 +8,7 @@ Values are shown as reported. Where one is known to be wrong (F-12's water on 24
 
 | ID | Sentence (short) | Evidence | Test |
 |---|---|---|---|
-| P1-1 | Record runs February 2008 to September 2016 | First and last day with hours on stream: 12 Feb 2008, 17 Sep 2016 | field: `test_record_span` |
+| P1-1 | Record runs February 2008 to September 2016; production ended on 17 September 2016, so August is the last full month | First and last day with hours on stream: 12 Feb 2008, 17 Sep 2016; last day with oil | field: `test_record_span`, `test_production_ended_on_17_september_2016` |
 | P1-2 | Five wells produced, one injected, F-5 did both, switching in April 2016 | Lives by role | wells: `test_producers_and_injectors_by_role`, `test_each_life_runs_from_first_to_last_day_with_volume_in_the_role` |
 | P1-3 | Oil peaked at 8,924 Sm³/d in December 2008, from F-12 and F-14 alone | 276,639 Sm³ over 31 days; producers that month | field: `test_peak_month_volume_is_shown_as_a_daily_rate`, `test_only_f12_and_f14_produced_in_the_peak_month` |
 | P1-4 | Water cut reached 5% on F-14 in June 2009 and F-12 in October 2009 | Water arrival rule | field: `test_water_arrival_month_per_producer` |

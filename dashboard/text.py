@@ -29,8 +29,8 @@ CREDIT = (
     "Code: [github.com/ser-arthur/volve-field-data-analysis](https://github.com/ser-arthur/volve-field-data-analysis)"
 )
 
-SHOWS = "**What it shows.**"
-SHOWS_WHOLE = "**Over the whole record.**"
+CHOSEN_DATES = "Chosen dates"
+WHOLE_RECORD = "The text below covers the whole record, February 2008 to September 2016."
 
 
 def _day(date: pd.Timestamp) -> str:
@@ -48,26 +48,24 @@ FIELD_INTRO = (
     "Volumes are in standard cubic metres (Sm³), measured at surface conditions."
 )
 SUMMARY_HEADING = "### Field Summary"
+FIELD_LIFE = "Field life"
+LAST_FULL_MONTH = "Last full month"
+PRODUCTION_ENDED = "Production ended on 17 September 2016, so August is the last full month."
 FIELD_CARD_HELP = {
-    "oil_rate": "Oil produced in the month, divided by its days.",
-    "water_cut": "Water as a share of the oil and water produced in the month.",
+    "oil": "All the oil produced over the period.",
+    "injected": "All the water injected over the period.",
     "vrr": (
-        "Voidage replacement ratio (VRR): water injected divided by oil and water produced in the month, "
-        "all measured at the surface. At 1, the volume put in equals the volume taken out."
+        "Water injected divided by oil and water produced over the period, all measured at the surface. At 1, the "
+        "volume put in equals the volume taken out."
     ),
-    "cum_vrr": (
-        "Water injected divided by oil and water produced, from the start of the record to the end of the month."
-    ),
-    "cum_oil": "Oil produced from the start of the record to the end of the month.",
+    "oil_rate": "Oil produced over the period, divided by its days.",
+    "water_cut": "Water as a share of the oil and water produced over the period.",
 }
 
 
-def summary_caption(period: str, whole_month: bool, producers: str, injectors: str, end: pd.Timestamp) -> str:
-    which = "the last complete month in the chosen dates" if whole_month else "the chosen dates"
-    return (
-        f"{period}, {which}. Producers: {producers}. Injectors: {injectors}. "
-        f"Cumulative figures run from the start of the record to {_day(end)}."
-    )
+def summary_caption(producers: str, injectors: str, to_the_end: bool) -> str:
+    why = f"{PRODUCTION_ENDED} " if to_the_end else ""
+    return f"{why}Wells producing: {producers}. Wells injecting: {injectors}."
 
 
 def _basis(monthly: bool) -> str:
@@ -175,8 +173,8 @@ WELL_INTRO = (
     "appears in both lists."
 )
 SINGLE_WELL_INTRO = (
-    "One well at a time, over the part of its life inside the chosen dates. F-5 injected water until April 2016 and "
-    "then produced oil, so it appears in both lists."
+    "Production, water cut and downhole pressure, one well at a time. F-5 injected water until April 2016 and then "
+    "produced oil, so it appears in both lists."
 )
 WELL_CARD_HELP = {
     "Oil produced": "Oil the well produced in the chosen dates.",
@@ -233,13 +231,11 @@ def well_cut_cumulative_plotted(has_events: bool) -> str:
 
 
 WELL_PRESSURE_PLOTTED = (
-    "Pressure at the gauge near the bottom of the well, by day. The line covers days the well flowed all day. White "
-    "markers are days it was shut in all day, filled once the pressure moved less than 1 bar from the day before. "
-    "Readings from a failed, frozen or partly working gauge are left out."
-)
-WELL_PRESSURE_GENERAL = (
-    "While a well flows, the pressure at its gauge is lower than in the reservoir around it, and that difference "
-    "drives the flow. Once the well is shut in (closed), the pressure builds back towards the reservoir's."
+    "Pressure at the gauge near the bottom of the well, by day. While the well flows (the line), it is lower than in "
+    "the reservoir around it, and that difference drives the flow. Once the well is shut in, or closed (the white "
+    "markers), it builds back towards the reservoir's. A marker is filled once the pressure has moved less than 1 bar "
+    "from the day before. Only whole days flowing or shut in are drawn, and readings from a failed, frozen or partly "
+    "working gauge are left out."
 )
 LEVELS_OFF_BELOW = 1.0
 
@@ -288,14 +284,16 @@ RANKINGS_PLOTTED = (
     "Oil produced in the chosen dates, and uptime: hours on stream (open and flowing) as a share of all the hours in "
     "each well's life in those dates."
 )
-RATE_BY_YEAR_PLOTTED = "Each producer's oil per 24 hours on stream, by calendar year, on a log scale."
+RATE_BY_YEAR_PLOTTED = (
+    "Each producer's oil per 24 hours on stream, by calendar year, on a log scale. Setting the wells side by side "
+    "within the same year avoids ranking them by age."
+)
 NO_FLOW = "No producer flowed in the chosen dates."
 RATE_BY_YEAR_SHOWS = (
-    "Comparing wells within the same year avoids ranking them by age. F-12 flowed at 4,582 Sm³/d in 2009 and 202 "
-    "in 2014, then 568 in 2015 after its December 2014 shut-in."
+    "F-12 flowed at 4,582 Sm³/d in 2009 and 202 in 2014, then at 568 in 2015 after its December 2014 shut-in."
 )
 ACTIVITY_PLOTTED = (
-    "What each well was doing each day. Producers come first, then injectors, each in the order they started."
+    "The days each well was on stream or shut in. Producers come first, then injectors, each in the order they started."
 )
 
 RESERVOIR_INTRO = (
@@ -315,9 +313,9 @@ SHUT_IN_SHOWS = (
 )
 NO_SHUT_IN = "There are no shut-in readings in the chosen dates."
 BUILD_UP_PLOTTED = (
-    "How the pressure rose day by day after a well was shut in, for the periods picked below. The table gives each "
-    "producer's median rise from day 1 to day 2 and from day 2 to day 3, over its shut-in periods in the chosen "
-    "dates with three or more readings."
+    "How the pressure rose day by day after a well was shut in. The chart opens with the two longest shut-ins in the "
+    "chosen dates, and others can be added from the list. The table gives each producer's median rise from day 1 to "
+    "day 2 and from day 2 to day 3, over its shut-in periods in those dates with three or more readings."
 )
 BUILD_UP_CHOICE = "Shut-in periods with five or more readings:"
 BUILD_UP_SHOWS = (
@@ -328,8 +326,8 @@ BUILD_UP_SHOWS = (
 )
 NO_BUILD_UP = "No producer was shut in for long enough in the chosen dates to show a build-up."
 SAME_DAY_PLOTTED = (
-    "Days when two or more producers were shut in with usable readings, with a line joining each day's readings. The "
-    "table compares the wells in pairs."
+    "When two or more producers were shut in on the same day, their readings compare the pressure at different places "
+    "in the reservoir at one time. A line joins each day's readings, and the table takes the wells in pairs."
 )
 SAME_DAY_SHOWS = (
     "F-11 read 17.8 and 19.4 bar above F-14 on 1 and 2 August 2013, and within 7 bar of it on the four shared days in "

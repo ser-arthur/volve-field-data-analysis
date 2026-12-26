@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import type { Volve } from "../src/data";
-import { buildUpSpeed, headline, rateByYear, sameDayPairs, summary } from "../src/measures";
+import { buildUpSpeed, headline, rateByYear, sameDayPairs, summary, totals } from "../src/measures";
 import { buildUpSentence } from "../src/words";
 
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
@@ -30,6 +30,7 @@ describe.each(Object.entries(ranges))("%s matches the analysis package", (_, exp
   const { from, to } = expected;
 
   test("headline figures", () => {
+    check(totals(data, from, to), expected.totals, "totals");
     const { month, ...figures } = expected.headline;
     const found = headline(data, from, to);
     expect(found.month).toBe(month);

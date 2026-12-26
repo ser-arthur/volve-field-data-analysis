@@ -115,7 +115,7 @@ const fieldStops = (data: Volve, s: Slice) => ({
   name: "Field stopped 5+ days",
   spans: bandOf(data.field.stops, s.domain),
   fill: data.colours.stop_fill,
-  swatch: "rgb(100 110 125)",
+  swatch: "#716e69",
 });
 
 const isInside = (month: number, { from, to }: View) => monthStart(month) >= from && monthStart(month) <= to;
